@@ -1,0 +1,9 @@
+# Önce GPU'lu PyTorch (NVIDIA kartı varsa):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+# Sonra:
+ultralytics>=8.3
+opencv-python
+pillow
+numpy
+# İsteğe bağlı (roboflow_ekle.py için):
+# roboflow

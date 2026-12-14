@@ -1,0 +1,14 @@
+# Büyük / yerel dosyalar (git'e eklenmez)
+.venv/
+__pycache__/
+veri/*
+!veri/yolo/
+veri/yolo/*
+!veri/yolo/istatistik.json
+calismalar/*/weights/
+sonuclar/
+*.log
+egitim.pid
+.guc_ayarlari_yedek.json
+yolov8*.pt
+!modeller/*.pt
