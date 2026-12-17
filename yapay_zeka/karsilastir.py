@@ -65,7 +65,9 @@ def main() -> None:
     ap.add_argument("--veri", type=Path, default=YOLO_KLASORU,
                     help="veri/yolo düzeni ya da jpg+xml klasörü")
     ap.add_argument("--model", type=Path, default=None)
-    ap.add_argument("--guven", type=float, default=0.25)
+    ap.add_argument("--guven", type=float, default=0.30)
+    ap.add_argument("--imgsz", default="oto", help="'oto' (uyarlamalı) ya da sabit boyut, ör. 640")
+    ap.add_argument("--tta-yok", action="store_true", help="test anı artırmayı kapat")
     ap.add_argument("--iou", type=float, default=0.5)
     ap.add_argument("--sinir", type=int, default=0, help="en fazla bu kadar görüntü (0 = hepsi)")
     ap.add_argument("--ornek", type=int, default=6, help="kaydedilecek örnek görsel sayısı")
@@ -80,7 +82,8 @@ def main() -> None:
         raise SystemExit(f"{a.veri} içinde etiketli görüntü bulunamadı.")
     log.info("%d görüntü karşılaştırılacak", len(ornekler))
 
-    yolo = YoloTespitci(a.model, guven_esigi=a.guven)
+    imgsz = a.imgsz if a.imgsz == "oto" else int(a.imgsz)
+    yolo = YoloTespitci(a.model, guven_esigi=a.guven, imgsz=imgsz, tta=not a.tta_yok)
     klasik_s, yolo_s = YontemSonucu("Klasik"), YontemSonucu("YOLOv8")
     (a.cikti / "ornekler").mkdir(parents=True, exist_ok=True)
     yolo.tespit(yukle(ornekler[0][0]))  # ısınma: ilk çağrı CUDA başlatır, süreye katılmaz
@@ -106,6 +109,7 @@ def main() -> None:
 
     sonuc = {
         "veri": a.veri.as_posix(), "iou_esigi": a.iou, "yolo_guven_esigi": a.guven,
+        "yolo_imgsz": a.imgsz, "yolo_tta": not a.tta_yok,
         "model": yolo.model_adi,
         "yontemler": [klasik_s.sozluk(), yolo_s.sozluk()],
     }
@@ -115,7 +119,8 @@ def main() -> None:
     (a.cikti / "sonuc.md").write_text(
         f"# Klasik yöntem ile YOLOv8 karşılaştırması\n\n"
         f"Veri: `{a.veri.as_posix()}` · {len(ornekler)} görüntü · IoU ≥ {a.iou} · "
-        f"YOLO güven eşiği {a.guven}\n\n{tablo}\n", encoding="utf-8")
+        f"YOLO güven eşiği {a.guven}, boyut {a.imgsz}, TTA {'kapalı' if a.tta_yok else 'açık'}"
+        f"\n\n{tablo}\n", encoding="utf-8")
     print("\n" + tablo)
     log.info("Sonuçlar -> %s", a.cikti)
 

@@ -1,0 +1,194 @@
+{
+  "eski: 640, eşik 0.25": {
+    "veri/val_ornek": {
+      "tp": 91,
+      "fp": 36,
+      "fn": 63,
+      "precision": 0.717,
+      "recall": 0.591,
+      "f1": 0.648,
+      "goruntu": 75,
+      "ms": 15.6
+    },
+    "veri/norvec": {
+      "tp": 12,
+      "fp": 21,
+      "fn": 106,
+      "precision": 0.364,
+      "recall": 0.102,
+      "f1": 0.159,
+      "goruntu": 30,
+      "ms": 53.4
+    },
+    "veri/cin": {
+      "tp": 10,
+      "fp": 12,
+      "fn": 56,
+      "precision": 0.455,
+      "recall": 0.152,
+      "f1": 0.227,
+      "goruntu": 30,
+      "ms": 15.5
+    }
+  },
+  "640 + TTA": {
+    "veri/val_ornek": {
+      "tp": 97,
+      "fp": 61,
+      "fn": 57,
+      "precision": 0.614,
+      "recall": 0.63,
+      "f1": 0.622,
+      "goruntu": 75,
+      "ms": 35.1
+    },
+    "veri/norvec": {
+      "tp": 15,
+      "fp": 25,
+      "fn": 103,
+      "precision": 0.375,
+      "recall": 0.127,
+      "f1": 0.19,
+      "goruntu": 30,
+      "ms": 59.3
+    },
+    "veri/cin": {
+      "tp": 21,
+      "fp": 21,
+      "fn": 45,
+      "precision": 0.5,
+      "recall": 0.318,
+      "f1": 0.389,
+      "goruntu": 30,
+      "ms": 33.2
+    }
+  },
+  "uyarlamalı boyut": {
+    "veri/val_ornek": {
+      "tp": 91,
+      "fp": 36,
+      "fn": 63,
+      "precision": 0.717,
+      "recall": 0.591,
+      "f1": 0.648,
+      "goruntu": 75,
+      "ms": 14.1
+    },
+    "veri/norvec": {
+      "tp": 25,
+      "fp": 22,
+      "fn": 93,
+      "precision": 0.532,
+      "recall": 0.212,
+      "f1": 0.303,
+      "goruntu": 30,
+      "ms": 51.3
+    },
+    "veri/cin": {
+      "tp": 10,
+      "fp": 12,
+      "fn": 56,
+      "precision": 0.455,
+      "recall": 0.152,
+      "f1": 0.227,
+      "goruntu": 30,
+      "ms": 14.4
+    }
+  },
+  "uyarlamalı + TTA, eşik 0.25": {
+    "veri/val_ornek": {
+      "tp": 97,
+      "fp": 61,
+      "fn": 57,
+      "precision": 0.614,
+      "recall": 0.63,
+      "f1": 0.622,
+      "goruntu": 75,
+      "ms": 31.2
+    },
+    "veri/norvec": {
+      "tp": 26,
+      "fp": 27,
+      "fn": 92,
+      "precision": 0.491,
+      "recall": 0.22,
+      "f1": 0.304,
+      "goruntu": 30,
+      "ms": 87.3
+    },
+    "veri/cin": {
+      "tp": 21,
+      "fp": 21,
+      "fn": 45,
+      "precision": 0.5,
+      "recall": 0.318,
+      "f1": 0.389,
+      "goruntu": 30,
+      "ms": 30.6
+    }
+  },
+  "uyarlamalı + TTA, eşik 0.30 (varsayılan)": {
+    "veri/val_ornek": {
+      "tp": 94,
+      "fp": 46,
+      "fn": 60,
+      "precision": 0.671,
+      "recall": 0.61,
+      "f1": 0.639,
+      "goruntu": 75,
+      "ms": 30.9
+    },
+    "veri/norvec": {
+      "tp": 24,
+      "fp": 24,
+      "fn": 94,
+      "precision": 0.5,
+      "recall": 0.203,
+      "f1": 0.289,
+      "goruntu": 30,
+      "ms": 81.0
+    },
+    "veri/cin": {
+      "tp": 19,
+      "fp": 13,
+      "fn": 47,
+      "precision": 0.594,
+      "recall": 0.288,
+      "f1": 0.388,
+      "goruntu": 30,
+      "ms": 33.8
+    }
+  },
+  "1280 + TTA": {
+    "veri/val_ornek": {
+      "tp": 95,
+      "fp": 83,
+      "fn": 59,
+      "precision": 0.534,
+      "recall": 0.617,
+      "f1": 0.572,
+      "goruntu": 75,
+      "ms": 96.9
+    },
+    "veri/norvec": {
+      "tp": 26,
+      "fp": 27,
+      "fn": 92,
+      "precision": 0.491,
+      "recall": 0.22,
+      "f1": 0.304,
+      "goruntu": 30,
+      "ms": 82.7
+    },
+    "veri/cin": {
+      "tp": 10,
+      "fp": 31,
+      "fn": 56,
+      "precision": 0.244,
+      "recall": 0.152,
+      "f1": 0.187,
+      "goruntu": 30,
+      "ms": 91.1
+    }
+  }
+}

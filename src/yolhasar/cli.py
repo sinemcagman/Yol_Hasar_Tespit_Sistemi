@@ -47,8 +47,14 @@ def argumanlari_olustur() -> argparse.ArgumentParser:
     parser.add_argument(
         "--guven",
         type=float,
-        default=0.25,
+        default=0.30,
         help="YOLO için en düşük güven skoru (0-1).",
+    )
+
+    parser.add_argument(
+        "--tta-yok",
+        action="store_true",
+        help="YOLO'da test anı artırmayı kapat (daha hızlı; görülmemiş yollarda daha az hassas).",
     )
 
     parser.add_argument(
@@ -69,7 +75,7 @@ def _yolo_ile(args: argparse.Namespace):
             "YOLO kullanılamıyor: 'pip install ultralytics' ile kurun ve "
             "yapay_zeka/modeller/ içinde model olduğundan emin olun."
         )
-    tespitci = YoloTespitci(args.model, guven_esigi=args.guven)
+    tespitci = YoloTespitci(args.model, guven_esigi=args.guven, tta=not args.tta_yok)
     return dosyadan_yolo_tespit(args.girdi, args.goruntu_cikti, args.rapor_cikti, tespitci)
 
 

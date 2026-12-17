@@ -1,24 +1,26 @@
 {
   "veri": "veri/val_ornek",
   "iou_esigi": 0.5,
-  "yolo_guven_esigi": 0.25,
+  "yolo_guven_esigi": 0.3,
+  "yolo_imgsz": "oto",
+  "yolo_tta": true,
   "model": "yolov8s_rdd2_best.pt",
   "yontemler": [
     {
       "yontem": "Klasik",
-      "goruntu_sayisi": 20,
+      "goruntu_sayisi": 75,
       "genel": {
         "tp": 0,
-        "fp": 205,
-        "fn": 46,
+        "fp": 915,
+        "fn": 154,
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0
       },
       "sinif_bagimsiz": {
         "tp": 0,
-        "fp": 205,
-        "fn": 46,
+        "fp": 915,
+        "fn": 154,
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0
@@ -27,8 +29,8 @@
         "D00": {
           "ad": "Boyuna çatlak",
           "tp": 0,
-          "fp": 15,
-          "fn": 10,
+          "fp": 64,
+          "fn": 55,
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0
@@ -36,8 +38,8 @@
         "D10": {
           "ad": "Enine çatlak",
           "tp": 0,
-          "fp": 29,
-          "fn": 7,
+          "fp": 111,
+          "fn": 42,
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0
@@ -45,8 +47,8 @@
         "D20": {
           "ad": "Timsah sırtı çatlak",
           "tp": 0,
-          "fp": 161,
-          "fn": 12,
+          "fp": 738,
+          "fn": 31,
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0
@@ -54,75 +56,75 @@
         "D40": {
           "ad": "Çukur",
           "tp": 0,
-          "fp": 0,
-          "fn": 17,
+          "fp": 2,
+          "fn": 26,
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0
         }
       },
       "goruntu_duzeyi_dogruluk": 1.0,
-      "ortalama_ms": 7.9
+      "ortalama_ms": 6.9
     },
     {
       "yontem": "YOLOv8",
-      "goruntu_sayisi": 20,
+      "goruntu_sayisi": 75,
       "genel": {
-        "tp": 18,
-        "fp": 4,
-        "fn": 28,
-        "precision": 0.818,
-        "recall": 0.391,
-        "f1": 0.529
+        "tp": 94,
+        "fp": 46,
+        "fn": 60,
+        "precision": 0.671,
+        "recall": 0.61,
+        "f1": 0.639
       },
       "sinif_bagimsiz": {
-        "tp": 18,
-        "fp": 4,
-        "fn": 28,
-        "precision": 0.818,
-        "recall": 0.391,
-        "f1": 0.529
+        "tp": 94,
+        "fp": 46,
+        "fn": 60,
+        "precision": 0.671,
+        "recall": 0.61,
+        "f1": 0.639
       },
       "sinif_bazinda": {
         "D00": {
           "ad": "Boyuna çatlak",
-          "tp": 7,
-          "fp": 1,
-          "fn": 3,
-          "precision": 0.875,
-          "recall": 0.7,
-          "f1": 0.778
+          "tp": 37,
+          "fp": 22,
+          "fn": 18,
+          "precision": 0.627,
+          "recall": 0.673,
+          "f1": 0.649
         },
         "D10": {
           "ad": "Enine çatlak",
-          "tp": 3,
-          "fp": 1,
-          "fn": 4,
-          "precision": 0.75,
-          "recall": 0.429,
-          "f1": 0.545
+          "tp": 29,
+          "fp": 17,
+          "fn": 13,
+          "precision": 0.63,
+          "recall": 0.69,
+          "f1": 0.659
         },
         "D20": {
           "ad": "Timsah sırtı çatlak",
-          "tp": 4,
-          "fp": 2,
-          "fn": 8,
-          "precision": 0.667,
-          "recall": 0.333,
-          "f1": 0.444
+          "tp": 18,
+          "fp": 4,
+          "fn": 13,
+          "precision": 0.818,
+          "recall": 0.581,
+          "f1": 0.679
         },
         "D40": {
           "ad": "Çukur",
-          "tp": 4,
-          "fp": 0,
-          "fn": 13,
-          "precision": 1.0,
-          "recall": 0.235,
-          "f1": 0.381
+          "tp": 10,
+          "fp": 3,
+          "fn": 16,
+          "precision": 0.769,
+          "recall": 0.385,
+          "f1": 0.513
         }
       },
-      "goruntu_duzeyi_dogruluk": 0.8,
-      "ortalama_ms": 16.6
+      "goruntu_duzeyi_dogruluk": 0.92,
+      "ortalama_ms": 31.4
     }
   ]
 }

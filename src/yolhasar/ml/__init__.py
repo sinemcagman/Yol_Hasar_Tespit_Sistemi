@@ -5,6 +5,7 @@ from yolhasar.ml.cikarim import (
     YoloTespitci,
     karanlikta_kontrast_ac,
     model_yolu,
+    uyarlamali_imgsz,
     yolo_kullanilabilir,
 )
 
@@ -13,5 +14,6 @@ __all__ = [
     "YoloTespitci",
     "karanlikta_kontrast_ac",
     "model_yolu",
+    "uyarlamali_imgsz",
     "yolo_kullanilabilir",
 ]

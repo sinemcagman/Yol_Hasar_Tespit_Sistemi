@@ -26,6 +26,21 @@ VARSAYILAN_MODEL = PROJE_KOKU / "yapay_zeka" / "modeller" / "yolov8s_rdd2_best.p
 MODEL_ORTAM_DEGISKENI = "YOLHASAR_MODEL"
 KARANLIK_ESIGI = 90  # ortalama parlaklık bunun altındaysa CLAHE uygulanır
 
+# Uyarlamalı çıkarım boyutu: (uzun kenar üst sınırı, imgsz). Model 640 px ile eğitildi.
+# 4000 px'lik geniş açı görüntülerde 640'a küçültmek ince çatlakları yok eder;
+# küçük görüntüleri büyütmek ise sahte doku üretip başarıyı düşürür.
+UYARLAMALI_BOYUTLAR = [(1000, 640), (2400, 960)]
+EN_BUYUK_IMGSZ = 1280
+
+
+def uyarlamali_imgsz(genislik: int, yukseklik: int) -> int:
+    """Görüntünün uzun kenarına göre çıkarım boyutu: ≤1000 → 640, ≤2400 → 960, üstü → 1280."""
+    uzun = max(genislik, yukseklik)
+    for sinir, boyut in UYARLAMALI_BOYUTLAR:
+        if uzun <= sinir:
+            return boyut
+    return EN_BUYUK_IMGSZ
+
 
 def model_yolu() -> Path:
     """Kullanılacak model dosyası: ``YOLHASAR_MODEL`` ortam değişkeni ya da varsayılan model."""
@@ -66,15 +81,19 @@ class YoloTespitci:
     def __init__(
         self,
         model_dosyasi: str | Path | None = None,
-        guven_esigi: float = 0.25,
-        imgsz: int = 640,
+        guven_esigi: float = 0.30,
+        imgsz: int | str = "oto",
+        tta: bool = True,
         kontrast_ac: bool = True,
         model=None,
     ) -> None:
         if not 0.0 < guven_esigi < 1.0:
             raise ValueError(f"güven eşiği 0 ile 1 arasında olmalı: {guven_esigi}")
         self.guven_esigi = guven_esigi
+        if imgsz != "oto" and not (isinstance(imgsz, int) and imgsz > 0 and imgsz % 32 == 0):
+            raise ValueError(f"imgsz 'oto' ya da 32'nin pozitif katı olmalı: {imgsz}")
         self.imgsz = imgsz
+        self.tta = tta
         self.kontrast_ac = kontrast_ac
         self.model_dosyasi = Path(model_dosyasi) if model_dosyasi else model_yolu()
         if model is None:
@@ -113,8 +132,9 @@ class YoloTespitci:
         girdi = karanlikta_kontrast_ac(goruntu) if self.kontrast_ac else goruntu
 
         baslangic = time.perf_counter()
-        sonuc = self._model.predict(girdi, conf=self.guven_esigi, imgsz=self.imgsz,
-                                    verbose=False)[0]
+        imgsz = uyarlamali_imgsz(genislik, yukseklik) if self.imgsz == "oto" else self.imgsz
+        sonuc = self._model.predict(girdi, conf=self.guven_esigi, imgsz=imgsz,
+                                    augment=self.tta, verbose=False)[0]
         self.son_sure_ms = (time.perf_counter() - baslangic) * 1000
 
         rapor = Rapor(goruntu_adi, genislik, yukseklik)

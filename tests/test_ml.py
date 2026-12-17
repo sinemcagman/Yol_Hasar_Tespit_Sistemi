@@ -7,7 +7,13 @@ import numpy as np
 import pytest
 
 from yolhasar.cli import argumanlari_olustur
-from yolhasar.ml import YoloTespitci, karanlikta_kontrast_ac, model_yolu, yolo_kullanilabilir
+from yolhasar.ml import (
+    YoloTespitci,
+    karanlikta_kontrast_ac,
+    model_yolu,
+    uyarlamali_imgsz,
+    yolo_kullanilabilir,
+)
 from yolhasar.ml.cizim import dosyadan_yolo_tespit, isaretle
 from yolhasar.models import HasarTuru, Rapor, Siddet
 from yolhasar.preprocessing import kaydet
@@ -22,8 +28,9 @@ class SahteModel:
             self.names = names
         self.cagrilar = []
 
-    def predict(self, goruntu, conf, imgsz, verbose):
-        self.cagrilar.append({"sekil": goruntu.shape, "conf": conf, "imgsz": imgsz})
+    def predict(self, goruntu, conf, imgsz, augment, verbose):
+        self.cagrilar.append(
+            {"sekil": goruntu.shape, "conf": conf, "imgsz": imgsz, "augment": augment})
         secilen = [k for k in self.kutular if k[4] >= conf]
         boxes = SimpleNamespace(
             xyxy=np.array([k[:4] for k in secilen], dtype=float).reshape(-1, 4),
@@ -55,15 +62,39 @@ def test_tahminler_rapora_donusur():
 
 
 def test_puana_gore_sirali():
-    t = tespitci([(0, 0, 20, 20, 0.4, 0), (0, 0, 300, 300, 0.95, 3)])
+    t = tespitci([(0, 0, 20, 20, 0.4, 0), (0, 0, 300, 300, 0.95, 3)], guven_esigi=0.25)
     puanlar = [d.puan for d in t.tespit(AYDINLIK).tespitler]
     assert puanlar == sorted(puanlar, reverse=True)
 
 
 def test_guven_esigi_modele_iletilir():
-    t = tespitci([(0, 0, 50, 50, 0.3, 1)], guven_esigi=0.5, imgsz=320)
+    t = tespitci([(0, 0, 50, 50, 0.3, 1)], guven_esigi=0.5, imgsz=320, tta=False)
     assert t.tespit(AYDINLIK).tespitler == []
-    assert t._model.cagrilar[0] == {"sekil": (400, 600, 3), "conf": 0.5, "imgsz": 320}
+    assert t._model.cagrilar[0] == {"sekil": (400, 600, 3), "conf": 0.5, "imgsz": 320,
+                                    "augment": False}
+
+
+def test_varsayilan_uyarlamali_boyut_ve_tta():
+    t = tespitci([])
+    assert (t.guven_esigi, t.imgsz, t.tta) == (0.30, "oto", True)
+    t.tespit(AYDINLIK)
+    t.tespit(np.full((2035, 4040, 3), 150, dtype=np.uint8))
+    assert [(c["imgsz"], c["augment"]) for c in t._model.cagrilar] == [(640, True), (1280, True)]
+
+
+@pytest.mark.parametrize(
+    ("genislik", "yukseklik", "beklenen"),
+    [(512, 512, 640), (720, 720, 640), (1000, 600, 640), (1920, 1080, 960), (2400, 1350, 960),
+     (4040, 2035, 1280), (1080, 4000, 1280)],
+)
+def test_uyarlamali_imgsz(genislik, yukseklik, beklenen):
+    assert uyarlamali_imgsz(genislik, yukseklik) == beklenen
+
+
+@pytest.mark.parametrize("imgsz", [0, 100, -32, "buyuk"])
+def test_gecersiz_imgsz(imgsz):
+    with pytest.raises(ValueError):
+        tespitci([], imgsz=imgsz)
 
 
 def test_model_sinif_adlarina_gore_esler():
@@ -142,5 +173,7 @@ def test_dosyadan_yolo_tespit(tmp_path):
 
 def test_cli_yontem_secenegi():
     args = argumanlari_olustur().parse_args(["yol.jpg", "--yontem", "yolo", "--guven", "0.4"])
+    varsayilan = argumanlari_olustur().parse_args(["yol.jpg"])
+    assert (varsayilan.guven, varsayilan.tta_yok) == (0.30, False)
     assert (args.yontem, args.guven) == ("yolo", 0.4)
     assert argumanlari_olustur().parse_args(["yol.jpg"]).yontem == "klasik"
