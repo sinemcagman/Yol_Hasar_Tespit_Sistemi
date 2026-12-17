@@ -1,0 +1,120 @@
+# Web Paneli — API Sözleşmesi
+
+Web paneli (`web/`) yalnızca bu dosyada tanımlanan uç noktaları kullanır. Backend
+(FastAPI, ROADMAP PR 16) bu sözleşmeye uyduğu sürece panelde değişiklik gerekmez.
+
+FastAPI hazır olana kadar `web/gelistirme_sunucusu.py` aynı sözleşmeyi uygular;
+paneli geliştirmek ve denemek için onu kullanın.
+
+## Genel kurallar
+
+- Tüm uç noktalar `/api` önekiyle başlar ve JSON döner (görüntü ve CSV hariç).
+- Panel, statik dosyalarla **aynı kökten** sunulmayı bekler (`/` → `web/index.html`).
+  Farklı bir adres kullanılacaksa sayfalarda `window.YOLHASAR_API = "http://..."`
+  tanımlanabilir; bu durumda backend CORS izni vermelidir.
+- Hata durumunda uygun HTTP kodu (400, 404, 413, 415, 500) ve şu gövde döner:
+
+```json
+{ "hata": "Kullanıcıya gösterilebilecek Türkçe açıklama" }
+```
+
+- Tarih alanları ISO 8601, saat dilimi bilgisiz yerel saat: `"2026-12-17T14:05:00"`.
+- Hasar türü kodları `yolhasar.models.HasarTuru` değerleridir: `D00`, `D10`, `D20`, `D40`.
+- Şiddet değerleri `yolhasar.models.Siddet` değerleridir: `dusuk`, `orta`, `yuksek`, `kritik`.
+- Kutu koordinatları **orijinal görüntü** pikselindedir (sol üst köşe + boyut),
+  `yolhasar.models.Kutu` ile aynı alan adları.
+
+## Veri şekilleri
+
+### RaporOzet
+
+```json
+{
+  "id": 12,
+  "dosya_adi": "IMG_2041.jpg",
+  "goruntu_url": "/api/raporlar/12/goruntu",
+  "genislik": 1920,
+  "yukseklik": 1080,
+  "konum": { "enlem": 39.9208, "boylam": 32.8541 },
+  "olusturma_tarihi": "2026-12-17T14:05:00",
+  "yontem": "yolo",
+  "tespit_sayisi": 3,
+  "tur_sayilari": { "D40": 1, "D00": 2 },
+  "en_yuksek_siddet": "kritik",
+  "en_yuksek_puan": 82.5
+}
+```
+
+| Alan | Not |
+|---|---|
+| `konum` | GPS yoksa `null` |
+| `yontem` | `"yolo"` veya `"klasik"`; bilinmiyorsa `null` |
+| `tur_sayilari` | Yalnızca görülen türler; tespit yoksa `{}` |
+| `en_yuksek_siddet`, `en_yuksek_puan` | Tespit yoksa `null` |
+
+### RaporDetay
+
+`RaporOzet` alanlarının hepsi + `tespitler`. Tespitler puana göre azalan sıradadır.
+
+```json
+{
+  "...": "RaporOzet alanları",
+  "tespitler": [
+    {
+      "id": 31,
+      "tur": "D40",
+      "kutu": { "x": 812.0, "y": 604.5, "genislik": 220.0, "yukseklik": 140.0 },
+      "guven": 0.87,
+      "puan": 82.5,
+      "siddet": "kritik"
+    }
+  ]
+}
+```
+
+## Uç noktalar
+
+### `GET /api/saglik`
+
+Panel açılışta çağırır; hangi tespit yöntemlerinin kullanılabildiğini öğrenir.
+
+```json
+{ "durum": "ok", "yontemler": ["klasik", "yolo"], "surum": "0.1.0" }
+```
+
+YOLO modeli veya `ultralytics` kurulu değilse `yontemler` içinde `"yolo"` olmaz;
+panel o seçeneği devre dışı bırakır.
+
+### `GET /api/raporlar`
+
+Tüm raporlar, en yeniden eskiye. Filtreleme panelde yapılır.
+
+```json
+{ "raporlar": [ RaporOzet, ... ], "toplam": 27 }
+```
+
+### `GET /api/raporlar/{id}`
+
+`RaporDetay` döner. Yoksa `404`.
+
+### `GET /api/raporlar/{id}/goruntu`
+
+Orijinal (işaretlenmemiş) görüntünün baytları, doğru `Content-Type` ile.
+Kutular panelde `<canvas>` üzerine çizilir.
+
+### `DELETE /api/raporlar/{id}`
+
+Raporu, tespitlerini ve görüntü dosyasını siler. Başarılıysa `204`, yoksa `404`.
+
+### `POST /api/tespit`
+
+`multipart/form-data`:
+
+| Alan | Zorunlu | Açıklama |
+|---|---|---|
+| `dosya` | evet | JPEG/PNG/WebP görüntü, en fazla 20 MB |
+| `yontem` | hayır | `yolo` (varsayılan) veya `klasik` |
+| `enlem`, `boylam` | hayır | İkisi birlikte verilirse EXIF GPS yerine bu konum kullanılır |
+
+Görüntü işlenir, sonuç veritabanına kaydedilir ve `201` ile `RaporDetay` döner.
+EXIF GPS de elle konum da yoksa `konum: null` olur.

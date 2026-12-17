@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Görüntü Yükle · Yol Hasar Paneli</title>
+  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="static/css/stil.css">
+</head>
+<body>
+  <header class="ust">
+    <a class="marka" href="index.html"><span class="marka-isaret"><span>!</span></span><span class="marka-yazi">Yol Hasar Paneli</span></a>
+    <nav class="menu" aria-label="Ana menü">
+      <a href="index.html">Harita</a>
+      <a href="yukle.html" aria-current="page">Görüntü Yükle</a>
+    </nav>
+    <div class="baglanti-durumu" aria-live="polite"><span>Bağlanıyor…</span></div>
+  </header>
+
+  <main class="sayfa">
+    <div class="sayfa-baslik">
+      <div>
+        <h1>Görüntü yükle</h1>
+        <p>Yol fotoğraflarını yükleyin; hasarlar tespit edilip puanlanır ve haritaya eklenir.</p>
+      </div>
+    </div>
+
+    <div class="yukle-duzen">
+      <form class="kart kart-ic yukle-form" id="form" novalidate>
+        <div class="birakma-alani" id="birakma" tabindex="0" role="button"
+             aria-describedby="birakma-ipucu">
+          <div class="birakma-ikon" aria-hidden="true">↑</div>
+          <strong>Görüntüleri sürükleyip bırakın</strong>
+          <small id="birakma-ipucu">ya da seçmek için tıklayın · JPEG, PNG, WebP · en fazla 20 MB</small>
+          <input type="file" id="dosya" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        </div>
+        <ul class="secili-dosyalar" id="secili"></ul>
+
+        <div class="alan">
+          <span class="alan-baslik" id="yontem-baslik">Tespit yöntemi</span>
+          <div class="secenekler" role="radiogroup" aria-labelledby="yontem-baslik">
+            <label class="secenek"><input type="radio" name="yontem" value="yolo" checked><span>YOLOv8</span></label>
+            <label class="secenek"><input type="radio" name="yontem" value="klasik"><span>Klasik</span></label>
+          </div>
+          <p class="ipucu" id="yontem-ipucu">YOLOv8 eğitilmiş derin öğrenme modelidir; klasik yöntem kenar ve kontur analizine dayanır.</p>
+        </div>
+
+        <div class="alan">
+          <span class="alan-baslik" id="konum-baslik">Konum</span>
+          <div class="secenekler" role="radiogroup" aria-labelledby="konum-baslik">
+            <label class="secenek"><input type="radio" name="konum" value="exif" checked><span>Fotoğraftan (EXIF)</span></label>
+            <label class="secenek"><input type="radio" name="konum" value="harita"><span>Haritadan seç</span></label>
+            <label class="secenek"><input type="radio" name="konum" value="cihaz"><span>Konumum</span></label>
+          </div>
+          <div id="konum-secici" class="gizli" style="display:flex;flex-direction:column;gap:8px">
+            <div id="konum-haritasi"></div>
+            <p class="ipucu" id="konum-bilgi">Hasarın olduğu noktaya tıklayın.</p>
+          </div>
+          <p class="ipucu" id="konum-ipucu">Telefonla çekilen fotoğraflarda GPS bilgisi genellikle bulunur. Yoksa rapor konumsuz kaydedilir.</p>
+        </div>
+
+        <div id="form-durumu" aria-live="polite"></div>
+        <button class="dugme vurgu" id="gonder" type="submit" disabled>Tespit et</button>
+      </form>
+
+      <section class="sonuclar" id="sonuclar" aria-live="polite">
+        <div class="kart bos" id="bos-sonuc">
+          <strong>Sonuçlar burada görünecek</strong>
+          Soldan görüntü seçip “Tespit et”e basın.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="static/js/yukle.js"></script>
+</body>
+</html>

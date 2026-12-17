@@ -22,3 +22,6 @@ output/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Web paneli geliştirme sunucusu verisi
+web/.gelistirme/

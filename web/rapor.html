@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapor · Yol Hasar Paneli</title>
+  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="static/css/stil.css">
+</head>
+<body>
+  <header class="ust">
+    <a class="marka" href="index.html"><span class="marka-isaret"><span>!</span></span><span class="marka-yazi">Yol Hasar Paneli</span></a>
+    <nav class="menu" aria-label="Ana menü">
+      <a href="index.html">Harita</a>
+      <a href="yukle.html">Görüntü Yükle</a>
+    </nav>
+    <div class="baglanti-durumu" aria-live="polite"><span>Bağlanıyor…</span></div>
+  </header>
+
+  <main class="sayfa" id="icerik">
+    <a class="geri" href="index.html">← Haritaya dön</a>
+    <div id="rapor-kap"><p><span class="yukleniyor"></span> Rapor yükleniyor…</p></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="static/js/rapor.js"></script>
+</body>
+</html>
