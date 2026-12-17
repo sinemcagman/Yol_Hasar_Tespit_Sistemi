@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hasar Haritası · Yol Hasar Paneli</title>
+  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="static/css/stil.css">
+</head>
+<body class="harita-sayfasi">
+  <header class="ust">
+    <a class="marka" href="index.html"><span class="marka-isaret"><span>!</span></span><span class="marka-yazi">Yol Hasar Paneli</span></a>
+    <nav class="menu" aria-label="Ana menü">
+      <a href="index.html" aria-current="page">Harita</a>
+      <a href="yukle.html">Görüntü Yükle</a>
+    </nav>
+    <div class="baglanti-durumu" aria-live="polite"><span>Bağlanıyor…</span></div>
+  </header>
+
+  <main class="harita-duzen">
+    <aside class="yan-panel" aria-label="Raporlar ve filtreler">
+      <div class="yan-ust">
+        <div class="mini-istatistik">
+          <div><b id="ist-rapor">–</b><span>Rapor</span></div>
+          <div><b id="ist-tespit">–</b><span>Tespit</span></div>
+          <div class="kritik"><b id="ist-kritik">–</b><span>Kritik</span></div>
+        </div>
+
+        <div class="alan">
+          <span class="alan-baslik" id="tur-baslik">Hasar türü</span>
+          <div class="secenekler" id="tur-filtre" role="group" aria-labelledby="tur-baslik"></div>
+        </div>
+        <div class="alan">
+          <span class="alan-baslik" id="siddet-baslik">En yüksek şiddet</span>
+          <div class="secenekler" id="siddet-filtre" role="group" aria-labelledby="siddet-baslik"></div>
+        </div>
+        <div class="alan">
+          <label for="arama">Ara</label>
+          <input class="girdi" id="arama" type="search" placeholder="Dosya adı…" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="liste-baslik">
+        <span id="liste-sayac" aria-live="polite">Yükleniyor…</span>
+        <label>Sırala
+          <select id="siralama" class="girdi" style="height:30px;width:auto;padding:0 6px;font-size:13px">
+            <option value="puan">Puana göre</option>
+            <option value="tarih">Tarihe göre</option>
+          </select>
+        </label>
+      </div>
+      <ul class="rapor-listesi" id="rapor-listesi"></ul>
+    </aside>
+
+    <section class="harita-kap" aria-label="Hasar haritası">
+      <div id="harita"></div>
+      <div class="harita-uyari" id="harita-uyari"></div>
+      <div class="lejant kart" id="lejant">
+        <b>Şiddet</b>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="static/js/harita.js"></script>
+</body>
+</html>
