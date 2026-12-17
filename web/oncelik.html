@@ -3,63 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Onarım Öncelik Raporu · Yol Hasar Paneli</title>
+  <title>Onarım önceliği · Yol Hasar Tespit Sistemi</title>
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="static/css/stil.css">
 </head>
 <body>
-  <header class="ust">
-    <a class="marka" href="index.html"><span class="marka-isaret"><span>!</span></span><span class="marka-yazi">Yol Hasar Paneli</span></a>
-    <nav class="menu" aria-label="Ana menü">
-      <a href="index.html">Harita</a>
-      <a href="yukle.html">Görüntü Yükle</a>
-      <a href="oncelik.html" aria-current="page">Öncelik Raporu</a>
+  <aside class="yan-menu" id="yan-menu">
+    <a class="marka" href="index.html">
+      <img class="marka-isaret" src="static/img/logo.svg" alt="" width="32" height="32">
+      <span>Yol Hasar<small>Tespit Sistemi</small></span>
+    </a>
+    <nav aria-label="Ana menü">
+      <div class="menu-grup"><span>İzleme</span>
+        <a href="index.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#map"/></svg>Hasar haritası</a>
+        <a href="yukle.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg>Görüntü yükle</a>
+      </div>
+      <div class="menu-grup"><span>Raporlar</span>
+        <a href="oncelik.html" aria-current="page"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#list-check"/></svg>Onarım önceliği</a>
+      </div>
     </nav>
-    <div class="baglanti-durumu" aria-live="polite"><span>Bağlanıyor…</span></div>
-  </header>
-
-  <main class="sayfa">
-    <div class="yazdir-baslik" id="yazdir-baslik"></div>
-    <div class="sayfa-baslik">
-      <div>
-        <h1>Onarım öncelik raporu</h1>
-        <p>Birbirine yakın raporlar tek bölgede birleştirilir; bölgeler en acil olandan başlayarak sıralanır.</p>
-      </div>
-      <div class="arac-cubugu">
-        <div class="alan">
-          <label for="mesafe">Birleştirme mesafesi</label>
-          <select id="mesafe" class="girdi" style="width:auto">
-            <option value="0">Birleştirme</option>
-            <option value="10">10 m</option>
-            <option value="25" selected>25 m</option>
-            <option value="50">50 m</option>
-            <option value="100">100 m</option>
-          </select>
-        </div>
-        <div class="alan">
-          <label for="seviye">En düşük öncelik</label>
-          <select id="seviye" class="girdi" style="width:auto">
-            <option value="dusuk">Tümü</option>
-            <option value="orta">Orta ve üstü</option>
-            <option value="yuksek">Yüksek ve üstü</option>
-            <option value="acil">Yalnız acil</option>
-          </select>
-        </div>
-        <a class="dugme" id="csv" href="#" download>CSV indir</a>
-        <button class="dugme ana" id="yazdir" type="button">PDF olarak yazdır</button>
+    <div class="menu-alt">
+      <div class="model-durumu" id="model-durumu" aria-live="polite">
+        <span class="nokta"></span>
+        <div><b>Model kontrol ediliyor</b><span>YOLOv8s · RDD2022</span></div>
       </div>
     </div>
+  </aside>
+  <div class="perde" data-menu-kapat></div>
 
-    <div class="oncelik-ozet" id="ozet"></div>
-    <div id="durum" aria-live="polite"></div>
-    <div class="kart">
-      <div class="tablo-kap" id="tablo"><p class="kart-ic"><span class="yukleniyor"></span> Hesaplanıyor…</p></div>
-    </div>
-    <p class="ipucu" style="margin-top:12px">
-      Öncelik puanı = bölgedeki en yüksek hasar puanı × (1 + ek tespit başına %5, en fazla %25).
-      Acil ≥ 75 · Yüksek ≥ 50 · Orta ≥ 25.
-    </p>
-  </main>
+  <div class="ana-alan">
+    <header class="ust-cubuk">
+      <button class="dugme hayalet ikonlu menu-dugmesi" type="button" data-menu-ac
+              aria-label="Menüyü aç" aria-controls="yan-menu" aria-expanded="false"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#menu-4"/></svg></button>
+      <span class="bosluk"></span>
+      <span class="ust-tarih"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#calendar"/></svg><span id="bugun"></span></span>
+    <a class="dugme ana kucuk" href="yukle.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg><span class="gizle-mobil">Görüntü yükle</span></a>
+    </header>
+
+    <main class="icerik">
+      <div class="yazdir-baslik"><span>Yol Hasar Tespit Sistemi · Onarım öncelik raporu</span><span id="yazdir-bilgi"></span></div>
+      <div class="sayfa-ust">
+        <div>
+          <h1>Onarım önceliği</h1>
+          <ol class="kirinti" aria-label="Konum"><li><a href="index.html">Yol Hasar</a></li><li>Raporlar</li><li aria-current="page">Onarım önceliği</li></ol>
+        </div>
+        <div class="eylemler">
+          <a class="dugme" id="csv" href="#" download><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#download"/></svg>CSV indir</a>
+          <button class="dugme" id="yazdir" type="button"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#printer"/></svg>Yazdır / PDF</button>
+        </div>
+      </div>
+
+      <section class="kpi-sirasi" id="ozet" aria-label="Öncelik özeti"></section>
+
+      <section class="kart">
+        <div class="kart-ust">
+          <h2>Bölgeler <span class="soluk" id="bolge-sayisi"></span></h2>
+          <div class="arac-cubugu">
+            <label class="alan-yatay">Birleştirme
+              <select id="mesafe" class="girdi">
+                <option value="0">Kapalı</option>
+                <option value="10">10 m</option>
+                <option value="25" selected>25 m</option>
+                <option value="50">50 m</option>
+                <option value="100">100 m</option>
+              </select>
+            </label>
+            <label class="alan-yatay">Göster
+              <select id="seviye" class="girdi">
+                <option value="dusuk">Tüm öncelikler</option>
+                <option value="orta">Orta ve üstü</option>
+                <option value="yuksek">Yüksek ve üstü</option>
+                <option value="acil">Yalnız acil</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="durum" aria-live="polite"></div>
+        <div class="tablo-kap" id="tablo"></div>
+        <p class="formul"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#info-circle"/></svg><span>Birbirine yakın raporlar tek bölgede birleştirilir. Öncelik puanı, bölgedeki en yüksek hasar puanının ek her tespit için %5 (en fazla %25) artırılmasıyla bulunur. Acil ≥ 75 · Yüksek ≥ 50 · Orta ≥ 25.</span></p>
+      </section>
+    </main>
+  </div>
 
   <script type="module" src="static/js/oncelik.js"></script>
 </body>
