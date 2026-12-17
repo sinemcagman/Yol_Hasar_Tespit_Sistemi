@@ -51,11 +51,11 @@ karşılaştırılır.
 - [ ] **PR 7** — Komut satırı aracı: JSON rapor ve işaretlenmiş görüntü çıktısı
 
 ### Faz 3 — Derin öğrenme
-- [ ] **PR 8** — RDD2022 veri setinin YOLO formatına dönüştürülmesi
-- [ ] **PR 9** — Veri artırma ve eğitim/doğrulama/test ayrımı
-- [ ] **PR 10** — YOLOv8 eğitimi
-- [ ] **PR 11** — Değerlendirme: mAP@0.5, sınıf bazlı precision/recall
-- [ ] **PR 12** — Çıkarım (inference) modülü ve tespit hattına entegrasyon
+- [x] **PR 8** — RDD2022 veri setinin YOLO formatına dönüştürülmesi
+- [x] **PR 9** — Veri artırma ve eğitim/doğrulama/test ayrımı
+- [x] **PR 10** — YOLOv8 eğitimi
+- [x] **PR 11** — Değerlendirme: mAP@0.5, sınıf bazlı precision/recall
+- [x] **PR 12** — Çıkarım (inference) modülü ve tespit hattına entegrasyon
 - [ ] **PR 13** — Klasik yöntem ile YOLO karşılaştırması (doğruluk ve hız)
 
 ### Faz 4 — Konum ve veri katmanı

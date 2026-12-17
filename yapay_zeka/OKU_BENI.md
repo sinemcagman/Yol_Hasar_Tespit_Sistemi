@@ -117,6 +117,33 @@ Dönen sözlük (JSON'a doğrudan çevrilir):
 `kutu` = [x1, y1, x2, y2] piksel. **Hasar puanı** (0–100) = Σ ağırlık × güven × √(kutu alanı / görüntü alanı) × 100.
 Seviyeler: 0 → hasarsız, <20 → hafif, <50 → orta, ≥50 → ağır.
 
+## Ana pakete entegrasyon (`yolhasar.ml`)
+
+Eğitilmiş model ana pakette `yolhasar.ml.YoloTespitci` ile kullanılır. Tahminler
+projenin ortak `yolhasar.models.Rapor` nesnesine çevrilir. Böylece YOLO sonuçları
+klasik yöntemle aynı şiddet puanlamasından geçer, aynı SQLite tablolarına yazılır,
+web panelinde ve onarım öncelik raporunda aynı biçimde görünür.
+
+```bash
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126   # GPU
+pip install -e ".[ml]"                                                             # ultralytics
+```
+
+```python
+from yolhasar.ml import YoloTespitci, yolo_kullanilabilir
+from yolhasar.preprocessing import yukle
+
+tespitci = YoloTespitci()                        # yapay_zeka/modeller/yolov8s_rdd2_best.pt
+rapor = tespitci.tespit(yukle("yol.jpg"), "yol.jpg")
+print(rapor.json())                              # tür, kutu, güven, puan, şiddet
+```
+
+- Model yolu `YOLHASAR_MODEL` ortam değişkeniyle değiştirilebilir.
+- Sınıflar modelin kendi `names` alanından eşlenir (farklı sırayla eğitilen model de çalışır).
+- Karanlık görüntülerde (`ortalama parlaklık < 90`) eğitimdeki gibi CLAHE uygulanır.
+- Komut satırı: `python -m yolhasar.cli yol.jpg --yontem yolo [--guven 0.25] [--model x.pt]`
+- Web paneli `yolhasar.ml` ve `ultralytics` kuruluysa YOLO seçeneğini kendiliğinden açar.
+
 ## Ek veri: Roboflow
 
 Roboflow API anahtarı ister (ücretsiz hesap). Ayrıntılar `roboflow_ekle.py` başında.
