@@ -1,7 +1,11 @@
 from yolhasar.models import Rapor, Tespit, Kutu, HasarTuru, Siddet
-from yolhasar.storage.database import rapor_kaydet
-from yolhasar.storage.database import rapor_listesi
-from yolhasar.storage.database import rapor_getir
+from yolhasar.storage.database import (
+    rapor_kaydet,
+    rapor_listesi,
+    rapor_getir,
+    rapor_nesnesi,
+    hasarlari_listele,
+)
 """Veritabanı bağlantı testleri."""
 
 import sqlite3
@@ -186,5 +190,78 @@ def test_rapor_silinince_tespitleri_de_silinir(tmp_path):
     ).fetchall()
 
     assert len(kalan) == 0
+
+    baglanti.close()
+
+def test_rapor_nesnesi_olusturur(tmp_path):
+    veritabani = tmp_path / "test.db"
+    baglanti = baglanti_olustur(veritabani)
+    tablolari_olustur(baglanti)
+
+    rapor = Rapor(
+        goruntu="yol.jpg",
+        genislik=640,
+        yukseklik=480,
+        yontem="yolo",
+        model="best.pt",
+    )
+
+    rapor.ekle(
+        HasarTuru.CUKUR,
+        Kutu(x=10, y=20, genislik=50, yukseklik=30),
+        0.90,
+    )
+
+    rapor_id = rapor_kaydet(baglanti, rapor)
+    sonuc = rapor_nesnesi(baglanti, rapor_id)
+
+    assert isinstance(sonuc, Rapor)
+    assert sonuc.goruntu == "yol.jpg"
+    assert sonuc.yontem == "yolo"
+    assert sonuc.model == "best.pt"
+    assert len(sonuc.tespitler) == 1
+    assert sonuc.tespitler[0].tur == HasarTuru.CUKUR
+    assert sonuc.tespitler[0].guven == 0.90
+
+    baglanti.close()
+
+def test_hasarlari_yonteme_gore_filtreler(tmp_path):
+    veritabani = tmp_path / "test.db"
+    baglanti = baglanti_olustur(veritabani)
+    tablolari_olustur(baglanti)
+
+    klasik = Rapor(
+        goruntu="klasik.jpg",
+        genislik=640,
+        yukseklik=480,
+        yontem="klasik",
+    )
+
+    yolo = Rapor(
+        goruntu="yolo.jpg",
+        genislik=640,
+        yukseklik=480,
+        yontem="yolo",
+    )
+
+    klasik.ekle(
+        HasarTuru.CUKUR,
+        Kutu(10, 20, 50, 30),
+        0.90,
+    )
+
+    yolo.ekle(
+        HasarTuru.CUKUR,
+        Kutu(10, 20, 50, 30),
+        0.90,
+    )
+
+    rapor_kaydet(baglanti, klasik)
+    rapor_kaydet(baglanti, yolo)
+
+    sonuc = hasarlari_listele(baglanti, yontem="yolo")
+
+    assert len(sonuc) == 1
+    assert sonuc[0]["goruntu"] == "yolo.jpg"
 
     baglanti.close()
