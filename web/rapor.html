@@ -3,27 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rapor · Yol Hasar Paneli</title>
+  <title>Rapor · Yol Hasar Tespit Sistemi</title>
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="static/css/stil.css">
 </head>
 <body>
-  <header class="ust">
-    <a class="marka" href="index.html"><span class="marka-isaret"><span>!</span></span><span class="marka-yazi">Yol Hasar Paneli</span></a>
-    <nav class="menu" aria-label="Ana menü">
-      <a href="index.html">Harita</a>
-      <a href="yukle.html">Görüntü Yükle</a>
-      <a href="oncelik.html">Öncelik Raporu</a>
+  <aside class="yan-menu" id="yan-menu">
+    <a class="marka" href="index.html">
+      <img class="marka-isaret" src="static/img/logo.svg" alt="" width="32" height="32">
+      <span>Yol Hasar<small>Tespit Sistemi</small></span>
+    </a>
+    <nav aria-label="Ana menü">
+      <div class="menu-grup"><span>İzleme</span>
+        <a href="index.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#map"/></svg>Hasar haritası</a>
+        <a href="yukle.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg>Görüntü yükle</a>
+      </div>
+      <div class="menu-grup"><span>Raporlar</span>
+        <a href="oncelik.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#list-check"/></svg>Onarım önceliği</a>
+      </div>
     </nav>
-    <div class="baglanti-durumu" aria-live="polite"><span>Bağlanıyor…</span></div>
-  </header>
+    <div class="menu-alt">
+      <div class="model-durumu" id="model-durumu" aria-live="polite">
+        <span class="nokta"></span>
+        <div><b>Model kontrol ediliyor</b><span>YOLOv8s · RDD2022</span></div>
+      </div>
+    </div>
+  </aside>
+  <div class="perde" data-menu-kapat></div>
 
-  <main class="sayfa" id="icerik">
-    <a class="geri" href="index.html">← Haritaya dön</a>
-    <div id="rapor-kap"><p><span class="yukleniyor"></span> Rapor yükleniyor…</p></div>
-  </main>
+  <div class="ana-alan">
+    <header class="ust-cubuk">
+      <button class="dugme hayalet ikonlu menu-dugmesi" type="button" data-menu-ac
+              aria-label="Menüyü aç" aria-controls="yan-menu" aria-expanded="false"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#menu-4"/></svg></button>
+      <span class="bosluk"></span>
+      <span class="ust-tarih"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#calendar"/></svg><span id="bugun"></span></span>
+    <a class="dugme ana kucuk" href="yukle.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg><span class="gizle-mobil">Görüntü yükle</span></a>
+    </header>
+
+    <main class="icerik">
+      <div id="rapor-kap">
+        <div class="sayfa-ust">
+          <div>
+            <span class="iskelet" style="width:220px;height:22px"></span>
+            <span class="iskelet" style="width:160px;height:14px;margin-top:8px"></span>
+          </div>
+        </div>
+        <div class="detay-duzen">
+          <div class="kart kart-ic"><span class="iskelet" style="height:420px"></span></div>
+          <div class="kart kart-ic"><span class="iskelet" style="height:240px"></span></div>
+        </div>
+      </div>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

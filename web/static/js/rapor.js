@@ -1,27 +1,30 @@
-// Tek raporun ayrıntısı: işaretli görüntü, tespit tablosu, konum ve silme.
+// Tek raporun ayrıntısı: işaretli görüntü, tespit tablosu, özet, konum ve silme.
 import {
-  $, SIDDETLER, altlikEkle, api, baglantiyiKontrolEt, hataGoster, html, koordinat,
+  $, SIDDETLER, altlikEkle, api, baglantiyiKontrolEt, hataGoster, html, ikon, koordinat,
   leafletVarMi, onayIste, sayi, siddetRozeti, tarih, turEtiketi,
 } from "./ortak.js";
 import { tespitGorunumu } from "./tespit_gorunumu.js";
 
+function kirinti(son) {
+  return html`<ol class="kirinti" aria-label="Konum"><li><a href="index.html">Yol Hasar</a></li><li><a href="index.html">Hasar haritası</a></li><li aria-current="page">${son}</li></ol>`;
+}
+
 function ozetKarti(r) {
   const turler = Object.entries(r.tur_sayilari);
+  const renk = r.en_yuksek_siddet ? SIDDETLER[r.en_yuksek_siddet].renk : null;
   return html`
     <div class="kart">
-      <div class="kart-baslik"><h2>Özet</h2>${siddetRozeti(r.en_yuksek_siddet)}</div>
+      <div class="kart-ust"><h2>Özet</h2>${siddetRozeti(r.en_yuksek_siddet)}</div>
       <div class="kart-ic">
-        <dl class="bilgi-listesi">
-          <dt>En yüksek puan</dt><dd><b>${r.en_yuksek_puan != null ? sayi(r.en_yuksek_puan) : "—"}</b> / 100</dd>
-          <dt>Tespit sayısı</dt><dd>${r.tespit_sayisi}</dd>
+        <div class="buyuk-puan" ${renk ? html`style="color:${renk}"` : ""}>
+          <b>${r.en_yuksek_puan != null ? sayi(r.en_yuksek_puan) : "0"}</b><span>/ 100</span>
+        </div>
+        <p class="ipucu">En yüksek hasar puanı; türün tehlikesi, kapladığı alan ve modelin güveninden hesaplanır.</p>
+        <dl class="bilgi-listesi" style="margin-top:12px">
+          ${turler.map(([kod, n]) => html`<dt>${turEtiketi(kod)}</dt><dd>${n}</dd>`)}
           <dt>Tarih</dt><dd>${tarih(r.olusturma_tarihi)}</dd>
-          <dt>Görüntü</dt><dd class="kod">${r.genislik}×${r.yukseklik}</dd>
+          <dt>Görüntü</dt><dd>${r.genislik} × ${r.yukseklik} px</dd>
         </dl>
-        ${turler.length
-          ? html`<div style="display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--cizgi)">
-              ${turler.map(([kod, n]) => html`<div style="display:flex;justify-content:space-between">${turEtiketi(kod)}<b>${n}</b></div>`)}
-            </div>`
-          : ""}
       </div>
     </div>`;
 }
@@ -29,13 +32,16 @@ function ozetKarti(r) {
 function konumKarti(r) {
   return html`
     <div class="kart">
-      <div class="kart-baslik"><h2>Konum</h2>
-        ${r.konum ? html`<a class="dugme kucuk" href="index.html?sec=${r.id}">Haritada aç</a>` : ""}
+      <div class="kart-ust"><h2>Konum</h2>
+        ${r.konum ? html`<a class="dugme kucuk" href="index.html?sec=${r.id}">${ikon("map")}Haritada göster</a>` : ""}
       </div>
       <div class="kart-ic">
         ${r.konum
-          ? html`<div id="mini-harita"></div><p class="ipucu" style="margin-top:8px">${koordinat(r.konum)}</p>`
-          : html`<div class="bos" style="padding:18px 6px"><strong>Konum bilgisi yok</strong>Görüntüde EXIF GPS bulunamadı ve elle konum girilmedi.</div>`}
+          ? html`<div id="mini-harita" role="region" aria-label="Rapor konumu"></div>
+                 <p class="ipucu" style="margin-top:10px">${ikon("map-pin")} ${koordinat(r.konum)}</p>`
+          : html`<div class="bos" style="padding:16px 4px"><span class="bos-ikon">${ikon("map-pin")}</span>
+                 <strong>Konum bilgisi yok</strong>
+                 <p>Fotoğrafta GPS bulunmadığı için bu rapor haritada görünmez. Yeniden yüklerken “Haritadan seç” ile konum verebilirsiniz.</p></div>`}
       </div>
     </div>`;
 }
@@ -45,16 +51,16 @@ function miniHarita(r) {
   if (!kap || !leafletVarMi(kap)) return;
   const L = window.L;
   const nokta = [r.konum.enlem, r.konum.boylam];
-  const harita = L.map(kap, { zoomControl: false, attributionControl: true }).setView(nokta, 17);
+  const harita = L.map(kap, { zoomControl: false, scrollWheelZoom: false }).setView(nokta, 17);
   altlikEkle(harita);
-  const renk = r.en_yuksek_siddet ? SIDDETLER[r.en_yuksek_siddet].renk : "#9aa0a6";
-  L.circleMarker(nokta, { radius: 10, color: "#fff", weight: 2, fillColor: renk, fillOpacity: 0.95 }).addTo(harita);
+  const renk = r.en_yuksek_siddet ? SIDDETLER[r.en_yuksek_siddet].renk : "#9aa1b0";
+  L.circleMarker(nokta, { radius: 10, color: "#fff", weight: 2.5, fillColor: renk, fillOpacity: 1 }).addTo(harita);
 }
 
 async function sil(r) {
   const onay = await onayIste({
     baslik: "Rapor silinsin mi?",
-    metin: `"${r.dosya_adi}" raporu, ${r.tespit_sayisi} tespiti ve görüntüsüyle birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
+    metin: `“${r.dosya_adi}” raporu, ${r.tespit_sayisi} tespiti ve görüntüsüyle birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
     onay: "Kalıcı olarak sil",
     tehlike: true,
   });
@@ -70,35 +76,41 @@ async function sil(r) {
   }
 }
 
+function bosSayfa(kap, baslik, metin) {
+  kap.innerHTML = String(html`
+    <div class="sayfa-ust"><div><h1>Rapor</h1>${kirinti("Rapor")}</div></div>
+    <div class="kart"><div class="bos"><span class="bos-ikon">${ikon("file-text")}</span>
+      <strong>${baslik}</strong><p>${metin}</p>
+      <a class="dugme ana" href="index.html">${ikon("map")}Haritaya dön</a></div></div>`);
+}
+
 async function baslat() {
   baglantiyiKontrolEt().catch(() => {});
   const kap = $("#rapor-kap");
   const id = new URLSearchParams(location.search).get("id");
-  if (!id) {
-    kap.innerHTML = '<div class="bos"><strong>Rapor seçilmedi</strong><a href="index.html">Haritadan</a> bir rapor seçin.</div>';
-    return;
-  }
+  if (!id) return bosSayfa(kap, "Rapor seçilmedi", "Haritadan ya da listeden bir rapor seçin.");
   let r;
   try {
     r = await api.rapor(id);
   } catch (hata) {
-    if (hata.durum === 404) {
-      kap.innerHTML = '<div class="bos"><strong>Rapor bulunamadı</strong>Silinmiş olabilir. <a href="index.html">Haritaya dön</a></div>';
-    } else hataGoster(kap, hata);
-    return;
+    if (hata.durum === 404) return bosSayfa(kap, "Rapor bulunamadı", "Bu rapor silinmiş olabilir.");
+    kap.innerHTML = "";
+    return hataGoster(kap, hata);
   }
 
-  document.title = `${r.dosya_adi} · Yol Hasar Paneli`;
-  kap.innerHTML = html`
-    <div class="sayfa-baslik">
-      <div><h1>${r.dosya_adi}</h1><p>Rapor #${r.id} · ${tarih(r.olusturma_tarihi)}</p></div>
-      <button class="dugme tehlike" id="sil" type="button">Raporu sil</button>
+  document.title = `${r.dosya_adi} · Yol Hasar Tespit Sistemi`;
+  kap.innerHTML = String(html`
+    <div class="sayfa-ust">
+      <div><h1>${r.dosya_adi}</h1>${kirinti(`Rapor #${r.id}`)}</div>
+      <div class="eylemler">
+        <button class="dugme tehlike" id="sil" type="button">${ikon("trash")}Raporu sil</button>
+      </div>
     </div>
-    <div id="islem-durumu"></div>
+    <div id="islem-durumu" style="margin-bottom:12px"></div>
     <div class="detay-duzen">
       <div id="gorunum"></div>
-      <div class="yan-sutun">${ozetKarti(r)}${konumKarti(r)}</div>
-    </div>`;
+      <div class="yigin">${ozetKarti(r)}${konumKarti(r)}</div>
+    </div>`);
   $("#sil").addEventListener("click", () => sil(r));
   miniHarita(r);
   await tespitGorunumu($("#gorunum"), r);
