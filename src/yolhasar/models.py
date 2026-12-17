@@ -214,6 +214,8 @@ class Rapor:
     yukseklik: int
     konum: Konum | None = None
     tespitler: list[Tespit] = field(default_factory=list)
+    yontem: str = "klasik"
+    model: str | None = None
 
     @property
     def resim_alani(self) -> float:
@@ -261,4 +263,12 @@ class Rapor:
             )
             for t in d.get("tespitler", [])
         ]
-        return cls(d["goruntu"], d["genislik"], d["yukseklik"], konum, tespitler)
+        return cls(
+            goruntu=d["goruntu"],
+            genislik=d["genislik"],
+            yukseklik=d["yukseklik"],
+            konum=konum,
+            tespitler=tespitler,
+            yontem=d.get("yontem", "klasik"),
+            model=d.get("model"),
+        )
