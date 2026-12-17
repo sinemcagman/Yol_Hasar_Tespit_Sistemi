@@ -24,6 +24,7 @@ function ozetKarti(r) {
           ${turler.map(([kod, n]) => html`<dt>${turEtiketi(kod)}</dt><dd>${n}</dd>`)}
           <dt>Tarih</dt><dd>${tarih(r.olusturma_tarihi)}</dd>
           <dt>Görüntü</dt><dd>${r.genislik} × ${r.yukseklik} px</dd>
+          ${r.model ? html`<dt>Model</dt><dd class="tek-satir" title="${r.model}">${r.model}</dd>` : ""}
         </dl>
       </div>
     </div>`;

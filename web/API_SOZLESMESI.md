@@ -38,6 +38,7 @@ paneli geliştirmek ve denemek için onu kullanın.
   "konum": { "enlem": 39.9208, "boylam": 32.8541 },
   "olusturma_tarihi": "2026-12-17T14:05:00",
   "yontem": "yolo",
+  "model": "yolov8s_rdd2_best.pt",
   "tespit_sayisi": 3,
   "tur_sayilari": { "D40": 1, "D00": 2 },
   "en_yuksek_siddet": "kritik",
@@ -48,7 +49,8 @@ paneli geliştirmek ve denemek için onu kullanın.
 | Alan | Not |
 |---|---|
 | `konum` | GPS yoksa `null` |
-| `yontem` | Tespit yöntemi; şu an her zaman `"yolo"` |
+| `yontem` | Tespit yöntemi; her zaman `"yolo"` (`raporlar.yontem` sütunu) |
+| `model` | Tespiti yapan model dosyasının adı (`raporlar.model`); bilinmiyorsa `null` |
 | `tur_sayilari` | Yalnızca görülen türler; tespit yoksa `{}` |
 | `en_yuksek_siddet`, `en_yuksek_puan` | Tespit yoksa `null` |
 
@@ -110,8 +112,10 @@ Panel açılışta çağırır; hangi tespit yöntemlerinin kullanılabildiğini
 YOLO modeli veya `ultralytics` kurulu değilse `yontemler` boş liste olur; panel
 yüklemeyi kapatıp uyarı gösterir.
 
-> Klasik görüntü işleme yöntemi panelde kullanılmaz (bkz.
-> `yapay_zeka/OKU_BENI.md` → karşılaştırma); yalnızca YOLOv8 sonuçları gösterilir.
+> Sistem yalnızca YOLOv8 kullanır; klasik görüntü işleme yöntemi karşılaştırmada
+> başarısız olduğu için kaldırıldı (bkz. `yapay_zeka/OKU_BENI.md` → karşılaştırma).
+> Tespit için `yolhasar.hat.dosyadan_tespit` / `yolo_tespit` kullanılmalı; model bir kez
+> `hat.tespitci_olustur()` ile yüklenip `tespitci=` parametresiyle verilmelidir.
 
 ### `GET /api/raporlar`
 
