@@ -117,8 +117,8 @@ class Tespitci:
 class Depo:
     """``yolhasar.storage.database`` üzerine panelin ihtiyaç duyduğu sorgular.
 
-    Backend tablolarında yöntem ve özgün dosya adı sütunu olmadığı için bunlar
-    ``panel_ek`` yardımcı tablosunda tutulur.
+    Yöntem ve model backend tablosunda tutulur; backend'de özgün dosya adı sütunu
+    olmadığı için o ``panel_ek`` yardımcı tablosundadır.
     """
 
     def __init__(self, yol: Path):
@@ -129,20 +129,19 @@ class Depo:
             b.execute(
                 """CREATE TABLE IF NOT EXISTS panel_ek (
                        rapor_id INTEGER PRIMARY KEY REFERENCES raporlar(id) ON DELETE CASCADE,
-                       dosya_adi TEXT NOT NULL,
-                       yontem TEXT
+                       dosya_adi TEXT NOT NULL
                    )"""
             )
 
     def _baglan(self) -> sqlite3.Connection:
         return db.baglanti_olustur(self._yol)
 
-    def kaydet(self, rapor: Rapor, dosya_adi: str, yontem: str) -> int:
+    def kaydet(self, rapor: Rapor, dosya_adi: str) -> int:
         with self._kilit, self._baglan() as b:
             rapor_id = db.rapor_kaydet(b, rapor)
             b.execute(
-                "INSERT INTO panel_ek (rapor_id, dosya_adi, yontem) VALUES (?, ?, ?)",
-                (rapor_id, dosya_adi, yontem),
+                "INSERT INTO panel_ek (rapor_id, dosya_adi) VALUES (?, ?)",
+                (rapor_id, dosya_adi),
             )
             b.commit()
             return rapor_id
@@ -216,7 +215,8 @@ def _rapor_json(kayit: dict, ek: dict, detay: bool) -> dict:
         "yukseklik": r["yukseklik"],
         "konum": konum,
         "olusturma_tarihi": _iso(r["olusturma_tarihi"]),
-        "yontem": ek.get("yontem"),
+        "yontem": r.get("yontem") or "yolo",
+        "model": r.get("model"),
         "tespit_sayisi": len(tespitler),
         "tur_sayilari": tur_sayilari,
         "en_yuksek_siddet": _en_yuksek_siddet(tespitler),
@@ -438,7 +438,7 @@ class Isleyici(BaseHTTPRequestHandler):
             rapor = self.tespitci.tespit(goruntu)
             rapor.goruntu = str(hedef)
             rapor.konum = _konum_al(alanlar) or _gps_guvenli(hedef)
-            rapor_id = self.depo.kaydet(rapor, _guvenli_ad(ad), "yolo")
+            rapor_id = self.depo.kaydet(rapor, _guvenli_ad(ad))
         except Exception:
             hedef.unlink(missing_ok=True)
             raise

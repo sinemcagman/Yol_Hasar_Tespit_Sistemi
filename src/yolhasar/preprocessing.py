@@ -1,6 +1,6 @@
 """Görüntü ön işleme adımları.
 
-Tespit algoritmaları (klasik ve derin öğrenme) girdiyi tutarlı biçimde bekler:
+Tespit hattı girdiyi tutarlı biçimde bekler:
 makul boyut, gri ton, gürültüsü azaltılmış ve kontrastı dengelenmiş görüntü.
 """
 

@@ -1,9 +1,8 @@
 """Eğitilmiş YOLOv8 modeliyle çıkarım ve projenin ortak veri modeline dönüşüm.
 
 Model ``yapay_zeka/`` klasöründe eğitildi (bkz. ``yapay_zeka/OKU_BENI.md``). Bu modül
-tahminleri ``yolhasar.models.Rapor`` nesnesine çevirir; böylece YOLO sonuçları klasik
-yöntemle aynı şiddet puanlamasından geçer, aynı veritabanına yazılır ve web panelinde
-aynı biçimde görünür.
+tahminleri ``yolhasar.models.Rapor`` nesnesine çevirir; böylece YOLO sonuçları projenin
+şiddet puanlamasından geçer, veritabanına yazılır ve web panelinde gösterilir.
 
 ``ultralytics`` isteğe bağlı bir bağımlılıktır (``pip install -e .[ml]``); yalnızca bir
 ``YoloTespitci`` oluşturulduğunda içe aktarılır.
@@ -137,7 +136,7 @@ class YoloTespitci:
                                     augment=self.tta, verbose=False)[0]
         self.son_sure_ms = (time.perf_counter() - baslangic) * 1000
 
-        rapor = Rapor(goruntu_adi, genislik, yukseklik)
+        rapor = Rapor(goruntu_adi, genislik, yukseklik, yontem="yolo", model=self.model_adi)
         kutular = sonuc.boxes
         for xyxy, guven, sinif in zip(_liste(kutular.xyxy), _liste(kutular.conf),
                                       _liste(kutular.cls), strict=True):

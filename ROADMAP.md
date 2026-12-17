@@ -10,8 +10,9 @@ Yol_Hasar_Tespit_Sistemi/
 ├── src/yolhasar/
 │   ├── models.py          # Veri modelleri: hasar türü, kutu, konum, tespit, rapor
 │   ├── preprocessing.py   # Görüntü ön işleme (OpenCV)
-│   ├── classical/         # Klasik görüntü işleme ile tespit      (Faz 2)
 │   ├── ml/                # YOLOv8 eğitim / çıkarım               (Faz 3)
+│   ├── hat.py             # Görüntü → rapor tespit hattı (YOLOv8)
+│   ├── gps.py             # EXIF'ten GPS okuma                    (Faz 4)
 │   ├── storage/           # SQLite kayıt katmanı                  (Faz 4)
 │   ├── api/               # FastAPI REST servisi                  (Faz 4)
 │   └── cli.py             # Komut satırı aracı                    (Faz 2)
@@ -27,6 +28,11 @@ SQLite, Leaflet.js, pytest.
 analizi) ile çalışan bir temel (baseline) sistem kurulur. Ardından derin
 öğrenme modeli (YOLOv8) eğitilir ve iki yöntem doğruluk/hız açısından
 karşılaştırılır.
+
+> **Güncelleme:** Karşılaştırmada (PR 13) klasik yöntem F1 0.000, YOLOv8 F1 0.639
+> çıktı. Klasik yöntem kullanılabilir olmadığı için koddan kaldırıldı; sistem yalnızca
+> YOLOv8 kullanır. Faz 2 bu nedenle kapatıldı, karşılaştırma sonuçları
+> `yapay_zeka/degerlendirme/karsilastirma/` altında kayıt olarak duruyor.
 
 ## Hasar sınıfları (RDD2022 standardı)
 
@@ -44,11 +50,11 @@ karşılaştırılır.
 - [x] **PR 2** — Veri modelleri: hasar türü, sınırlayıcı kutu, GPS konumu, şiddet puanlama, JSON rapor
 - [x] **PR 3** — Görüntü ön işleme: gri tonlama, yeniden boyutlandırma, Gauss bulanıklaştırma, CLAHE
 
-### Faz 2 — Klasik görüntü işleme ile temel tespit
-- [ ] **PR 4** — Kenar çıkarımı (Canny/Sobel) ve adaptif eşikleme
-- [ ] **PR 5** — Morfolojik işlemlerle gürültü temizleme
-- [ ] **PR 6** — Kontur analizi ve kural tabanlı sınıflandırma (çatlak / çukur)
-- [ ] **PR 7** — Komut satırı aracı: JSON rapor ve işaretlenmiş görüntü çıktısı
+### Faz 2 — Klasik görüntü işleme ile temel tespit (kaldırıldı)
+- [x] ~~**PR 4** — Kenar çıkarımı (Canny/Sobel) ve adaptif eşikleme~~ (kaldırıldı)
+- [x] ~~**PR 5** — Morfolojik işlemlerle gürültü temizleme~~ (kaldırıldı)
+- [x] ~~**PR 6** — Kontur analizi ve kural tabanlı sınıflandırma (çatlak / çukur)~~ (kaldırıldı)
+- [x] **PR 7** — Komut satırı aracı: JSON rapor, işaretlenmiş görüntü, `--kaydet` ile SQLite (YOLOv8)
 
 ### Faz 3 — Derin öğrenme
 - [x] **PR 8** — RDD2022 veri setinin YOLO formatına dönüştürülmesi
@@ -59,8 +65,8 @@ karşılaştırılır.
 - [x] **PR 13** — Klasik yöntem ile YOLO karşılaştırması (doğruluk ve hız)
 
 ### Faz 4 — Konum ve veri katmanı
-- [ ] **PR 14** — EXIF'ten GPS okuma, videodan kare örnekleme
-- [ ] **PR 15** — SQLite kayıt katmanı
+- [ ] **PR 14** — EXIF'ten GPS okuma (tamam), videodan kare örnekleme (eksik)
+- [x] **PR 15** — SQLite kayıt katmanı
 - [ ] **PR 16** — REST API (FastAPI): görüntü yükleme, sonuç sorgulama
 
 ### Faz 5 — Arayüz ve dağıtım

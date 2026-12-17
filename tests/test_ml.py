@@ -1,12 +1,10 @@
 """yolhasar.ml testleri. Sahte model kullanılır; ultralytics gerekmez."""
 
-import json
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from yolhasar.cli import argumanlari_olustur
 from yolhasar.ml import (
     YoloTespitci,
     karanlikta_kontrast_ac,
@@ -14,9 +12,8 @@ from yolhasar.ml import (
     uyarlamali_imgsz,
     yolo_kullanilabilir,
 )
-from yolhasar.ml.cizim import dosyadan_yolo_tespit, isaretle
+from yolhasar.ml.cizim import isaretle
 from yolhasar.models import HasarTuru, Rapor, Siddet
-from yolhasar.preprocessing import kaydet
 
 
 class SahteModel:
@@ -59,6 +56,7 @@ def test_tahminler_rapora_donusur():
     assert cukur.guven == 0.9
     assert isinstance(cukur.siddet, Siddet)
     assert t.son_sure_ms is not None
+    assert (rapor.yontem, rapor.model) == ("yolo", t.model_adi)
 
 
 def test_puana_gore_sirali():
@@ -159,21 +157,3 @@ def test_isaretle_kopya_uzerine_cizer():
     assert (AYDINLIK == 150).all()
 
 
-def test_dosyadan_yolo_tespit(tmp_path):
-    girdi = tmp_path / "yol görüntüsü.jpg"
-    kaydet(AYDINLIK, girdi)
-    cikti = tmp_path / "c"
-    rapor = dosyadan_yolo_tespit(girdi, cikti / "isaretli.png", cikti / "rapor.json",
-                                 tespitci([(10, 60, 200, 160, 0.9, 3)]))
-    assert (tmp_path / "c" / "isaretli.png").exists()
-    kayitli = json.loads((tmp_path / "c" / "rapor.json").read_text(encoding="utf-8"))
-    assert kayitli["tespitler"][0]["tur"] == "D40"
-    assert rapor.konum is None
-
-
-def test_cli_yontem_secenegi():
-    args = argumanlari_olustur().parse_args(["yol.jpg", "--yontem", "yolo", "--guven", "0.4"])
-    varsayilan = argumanlari_olustur().parse_args(["yol.jpg"])
-    assert (varsayilan.guven, varsayilan.tta_yok) == (0.30, False)
-    assert (args.yontem, args.guven) == ("yolo", 0.4)
-    assert argumanlari_olustur().parse_args(["yol.jpg"]).yontem == "klasik"
