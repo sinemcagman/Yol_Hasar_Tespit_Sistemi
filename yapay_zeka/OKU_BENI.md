@@ -144,6 +144,41 @@ print(rapor.json())                              # tür, kutu, güven, puan, şi
 - Komut satırı: `python -m yolhasar.cli yol.jpg --yontem yolo [--guven 0.25] [--model x.pt]`
 - Web paneli `yolhasar.ml` ve `ultralytics` kuruluysa YOLO seçeneğini kendiliğinden açar.
 
+## Klasik yöntem ile karşılaştırma (`karsilastir.py`)
+
+Aynı etiketli görüntülerde klasik görüntü işleme (`yolhasar.classical`) ile YOLOv8
+karşılaştırılır. Tahminler gerçek kutularla IoU ≥ 0.5'te eşleştirilir; sınıf bazında ve
+sınıftan bağımsız precision / recall / F1, görüntü düzeyinde "hasar var mı" doğruluğu ve
+görüntü başına süre ölçülür.
+
+```powershell
+python karsilastir.py                          # veri/yolo doğrulama seti (2.825 görüntü)
+python karsilastir.py --veri klasor/ --sinir 50  # jpg + Pascal VOC xml klasörü
+```
+
+Çıktılar: `degerlendirme/karsilastirma/sonuc.json`, `sonuc.md` ve `ornekler/`
+(gerçek | klasik | YOLO yan yana).
+
+**İlk sonuç:** doğrulama setinden 20 görüntü (10 Czech + 10 India, modelin eğitimde
+görmediği), RTX 3050:
+
+| Yöntem | TP | FP | FN | Precision | Recall | F1 | ms/görüntü |
+|---|---|---|---|---|---|---|---|
+| Klasik | 0 | 205 | 46 | 0.000 | 0.000 | 0.000 | 7.9 |
+| YOLOv8 | 18 | 4 | 28 | 0.818 | 0.391 | 0.529 | 16.6 |
+
+- **Klasik yöntem kullanılabilir değil:** ağaç, gökyüzü, tabela ve araçları hasar olarak
+  işaretliyor; düz gri bir görüntüde bile tüm kareyi kaplayan bir kutu üretiyor ve
+  güveni her zaman 0.5. Hiçbir gerçek hasarla IoU ≥ 0.5'te eşleşmedi. Yine de
+  karşılaştırma için temel çizgi (baseline) olarak tutuldu; düzeltmesi backend tarafında.
+- **YOLOv8 temkinli:** tahminlerinin çoğu doğru (precision yüksek) ama hasarların bir
+  kısmını kaçırıyor; genel doğrulama setindeki recall 0.554 ile uyumlu.
+- **Eğitimde olmayan ülkeler** (Norway, China_MotorBike; 12 görüntü) recall 0.05'e
+  düşüyor. Norveç görüntüleri ~4000 px genişliğinde, 640 px'e küçültülünce ince çatlaklar
+  kayboluyor. Türkiye yollarında kullanmadan önce yerel veriyle ince ayar gerekir.
+- 20 görüntü küçük bir örnek; kesin tablo için tüm doğrulama setiyle
+  `python karsilastir.py` çalıştırılmalı.
+
 ## Ek veri: Roboflow
 
 Roboflow API anahtarı ister (ücretsiz hesap). Ayrıntılar `roboflow_ekle.py` başında.

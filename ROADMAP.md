@@ -56,7 +56,7 @@ karşılaştırılır.
 - [x] **PR 10** — YOLOv8 eğitimi
 - [x] **PR 11** — Değerlendirme: mAP@0.5, sınıf bazlı precision/recall
 - [x] **PR 12** — Çıkarım (inference) modülü ve tespit hattına entegrasyon
-- [ ] **PR 13** — Klasik yöntem ile YOLO karşılaştırması (doğruluk ve hız)
+- [x] **PR 13** — Klasik yöntem ile YOLO karşılaştırması (doğruluk ve hız)
 
 ### Faz 4 — Konum ve veri katmanı
 - [ ] **PR 14** — EXIF'ten GPS okuma, videodan kare örnekleme
