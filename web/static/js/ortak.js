@@ -182,8 +182,9 @@ export async function baglantiyiKontrolEt() {
   try {
     const durum = await api.saglik();
     if (gosterge) {
-      gosterge.dataset.durum = "ok";
-      gosterge.querySelector("span").textContent = `Bağlı · ${durum.yontemler.join(", ")}`;
+      const hazir = durum.yontemler.includes("yolo");
+      gosterge.dataset.durum = hazir ? "ok" : "hata";
+      gosterge.querySelector("span").textContent = hazir ? "Bağlı · model hazır" : "Bağlı · model yok";
     }
     return durum;
   } catch (hata) {

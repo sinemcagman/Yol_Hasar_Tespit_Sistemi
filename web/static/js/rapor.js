@@ -5,8 +5,6 @@ import {
 } from "./ortak.js";
 import { tespitGorunumu } from "./tespit_gorunumu.js";
 
-const YONTEM_ADI = { yolo: "YOLOv8 (derin öğrenme)", klasik: "Klasik görüntü işleme" };
-
 function ozetKarti(r) {
   const turler = Object.entries(r.tur_sayilari);
   return html`
@@ -17,7 +15,6 @@ function ozetKarti(r) {
           <dt>En yüksek puan</dt><dd><b>${r.en_yuksek_puan != null ? sayi(r.en_yuksek_puan) : "—"}</b> / 100</dd>
           <dt>Tespit sayısı</dt><dd>${r.tespit_sayisi}</dd>
           <dt>Tarih</dt><dd>${tarih(r.olusturma_tarihi)}</dd>
-          <dt>Yöntem</dt><dd>${YONTEM_ADI[r.yontem] || r.yontem || "—"}</dd>
           <dt>Görüntü</dt><dd class="kod">${r.genislik}×${r.yukseklik}</dd>
         </dl>
         ${turler.length
