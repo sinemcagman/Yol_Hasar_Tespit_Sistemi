@@ -134,7 +134,9 @@ def ulke_zipi_indir(arsiv: zipfile.ZipFile, ulke: str, zip_klasoru: Path) -> Pat
 
 
 def train_klasorunu_ac(ulke_zipi: Path, hedef: Path) -> int:
-    """Ülke zip'inden yalnız train/ kısmını açar (test/'in etiketi yok). Açılan dosya sayısını döner."""
+    """Ülke zip'inden yalnız train/ kısmını açar (test/'in etiketi yok).
+
+    Açılan dosya sayısını döner."""
     with zipfile.ZipFile(ulke_zipi) as ic:
         uyelar = [u for u in ic.namelist() if "/train/" in u.replace("\\", "/")]
         ic.extractall(hedef, members=uyelar)
@@ -183,7 +185,7 @@ def main() -> None:
             indir(args.ulkeler, args.hedef, args.zip_sakla)
     except IndirmeHatasi as hata:
         log.error("İndirme başarısız: %s", hata)
-        raise SystemExit(1)
+        raise SystemExit(1) from None
 
 
 if __name__ == "__main__":

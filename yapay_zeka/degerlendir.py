@@ -15,9 +15,8 @@ import random
 from pathlib import Path
 
 import cv2
-import numpy as np
-
 import goruntu_isleme as gi
+import numpy as np
 from ayarlar import DATA_YAML, PROJE_KLASORU, SINIF_ADLARI, SINIFLAR, YOLO_KLASORU
 from tespit import HasarTespitci, varsayilan_model
 
@@ -26,8 +25,8 @@ log = logging.getLogger("degerlendir")
 
 
 def olc(model_yolu: Path, batch: int) -> dict:
-    from ultralytics import YOLO
     from egit import pin_memory_kapat
+    from ultralytics import YOLO
     pin_memory_kapat()
     m = YOLO(str(model_yolu)).val(data=str(DATA_YAML), batch=batch, workers=2,
                                   project=str(CIKTI), name="val", exist_ok=True, plots=True)
@@ -39,8 +38,10 @@ def olc(model_yolu: Path, batch: int) -> dict:
         for i, s in enumerate(SINIFLAR)
     }
     return {"model": model_yolu.name,
-            "genel": {"precision": round(float(m.box.mp), 3), "recall": round(float(m.box.mr), 3),
-                      "mAP50": round(float(m.box.map50), 3), "mAP50_95": round(float(m.box.map), 3)},
+            "genel": {"precision": round(float(m.box.mp), 3),
+                      "recall": round(float(m.box.mr), 3),
+                      "mAP50": round(float(m.box.map50), 3),
+                      "mAP50_95": round(float(m.box.map), 3)},
             "sinif_bazinda": sinif_bazinda,
             "hiz_ms": {k: round(v, 1) for k, v in m.speed.items()}}
 
