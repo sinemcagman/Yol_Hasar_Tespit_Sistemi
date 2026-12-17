@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 
 from yolhasar.classical.contours import (
-    konturlari_bul,
     kontur_ozellikleri,
+    konturlari_bul,
 )
 
 

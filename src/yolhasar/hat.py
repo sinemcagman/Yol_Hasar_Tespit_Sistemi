@@ -6,10 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
+from yolhasar.classical.pipeline import klasik_tespit
 from yolhasar.gps import gps_oku
 from yolhasar.models import Rapor
-from yolhasar.preprocessing import yukle, kaydet
-from yolhasar.classical.pipeline import klasik_tespit
+from yolhasar.preprocessing import kaydet, yukle
 
 
 def yolo_tespit(

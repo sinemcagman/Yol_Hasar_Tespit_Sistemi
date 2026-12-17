@@ -2,7 +2,7 @@
 
 import pytest
 
-from yolhasar.gps import gps_oku, _dereceye_cevir
+from yolhasar.gps import _dereceye_cevir, gps_oku
 
 
 def test_dereceye_cevir():

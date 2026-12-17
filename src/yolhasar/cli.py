@@ -8,8 +8,8 @@ import sqlite3
 from yolhasar.hat import dosyadan_tespit
 from yolhasar.storage.database import (
     baglanti_olustur,
-    tablolari_olustur,
     rapor_kaydet,
+    tablolari_olustur,
 )
 
 

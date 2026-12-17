@@ -4,8 +4,8 @@ import cv2
 import numpy as np
 import pytest
 
+from yolhasar.classical.pipeline import dosyadan_tespit, klasik_tespit
 from yolhasar.models import Rapor
-from yolhasar.classical.pipeline import klasik_tespit, dosyadan_tespit
 
 
 def test_bos_goruntu_hata_verir():

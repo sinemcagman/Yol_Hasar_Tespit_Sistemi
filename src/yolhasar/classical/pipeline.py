@@ -8,19 +8,16 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from yolhasar.gps import gps_oku
-
-from yolhasar.classical.edges import canny_kenar
-from yolhasar.classical.thresholding import uyarlamali_esikleme
-from yolhasar.classical.morphology import morfolojik_acma, morfolojik_kapama
-from yolhasar.classical.contours import konturlari_bul
 from yolhasar.classical.classification import hasar_siniflandir
-
+from yolhasar.classical.contours import konturlari_bul
+from yolhasar.classical.edges import canny_kenar
+from yolhasar.classical.morphology import morfolojik_acma, morfolojik_kapama
+from yolhasar.classical.thresholding import uyarlamali_esikleme
+from yolhasar.gps import gps_oku
 from yolhasar.models import Kutu, Rapor
+from yolhasar.preprocessing import kaydet, on_isle, yukle
 
-from yolhasar.preprocessing import yukle, kaydet, on_isle
-
-KLASIK_GUVEN = 0.5 
+KLASIK_GUVEN = 0.5
 """temsili güven skoru """
 
 
@@ -110,7 +107,7 @@ def klasik_tespit(
             2,
         )
 
-  
+
     return rapor, isaretlenmis
 
 def dosyadan_tespit(
@@ -145,4 +142,4 @@ def dosyadan_tespit(
         encoding="utf-8",
     )
 
-    return rapor 
+    return rapor

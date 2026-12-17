@@ -7,13 +7,12 @@ from pathlib import Path
 
 from yolhasar.models import (
     HasarTuru,
-    Kutu,
     Konum,
+    Kutu,
     Rapor,
     Siddet,
     Tespit,
 )
-
 
 PROJE_KOKU = Path(__file__).resolve().parents[3]
 VERITABANI_YOLU = PROJE_KOKU / "veritabani" / "yolhasar.db"

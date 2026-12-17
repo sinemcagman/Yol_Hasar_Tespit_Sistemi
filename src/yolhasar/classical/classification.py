@@ -5,8 +5,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from yolhasar.models import HasarTuru
 from yolhasar.classical.contours import kontur_ozellikleri
+from yolhasar.models import HasarTuru
 
 
 def hasar_siniflandir(kontur: np.ndarray) -> HasarTuru:

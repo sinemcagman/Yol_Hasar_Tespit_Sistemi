@@ -1,16 +1,15 @@
-from yolhasar.models import Rapor, Tespit, Kutu, HasarTuru, Siddet
-from yolhasar.storage.database import (
-    rapor_kaydet,
-    rapor_listesi,
-    rapor_getir,
-    rapor_nesnesi,
-    hasarlari_listele,
-)
-"""Veritabanı bağlantı testleri."""
-
 import sqlite3
 
-from yolhasar.storage.database import baglanti_olustur
+from yolhasar.models import HasarTuru, Kutu, Rapor, Siddet
+from yolhasar.storage.database import (
+    baglanti_olustur,
+    hasarlari_listele,
+    rapor_getir,
+    rapor_kaydet,
+    rapor_listesi,
+    rapor_nesnesi,
+    tablolari_olustur,
+)
 
 
 def test_veritabani_baglantisi_olusturur(tmp_path):
@@ -38,7 +37,7 @@ def test_baglanti_satir_isimlerini_destekler(tmp_path):
 
     baglanti.close()
 
-from yolhasar.storage.database import tablolari_olustur
+
 
 
 def test_tablolari_olusturur(tmp_path):

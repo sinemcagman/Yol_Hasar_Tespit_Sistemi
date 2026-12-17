@@ -107,7 +107,7 @@ def test_dosyadan_tespit_sonuclari_kaydeder(monkeypatch, tmp_path):
 
     monkeypatch.setattr(hat, "kaydet", sahte_kaydet)
 
-    rapor = hat.dosyadan_tespit(
+    hat.dosyadan_tespit(
         goruntu_yolu,
         yontem="klasik",
         goruntu_cikti=goruntu_cikti,
