@@ -141,7 +141,7 @@ print(rapor.json())                              # tür, kutu, güven, puan, şi
 - Model yolu `YOLHASAR_MODEL` ortam değişkeniyle değiştirilebilir.
 - Sınıflar modelin kendi `names` alanından eşlenir (farklı sırayla eğitilen model de çalışır).
 - Karanlık görüntülerde (`ortalama parlaklık < 90`) eğitimdeki gibi CLAHE uygulanır.
-- Komut satırı: `python -m yolhasar.cli yol.jpg --yontem yolo [--guven 0.25] [--model x.pt]`
+- Komut satırı: `python -m yolhasar.cli yol.jpg --yontem yolo [--guven 0.30] [--model x.pt]`
 - Web paneli `yolhasar.ml` ve `ultralytics` kuruluysa YOLO seçeneğini kendiliğinden açar.
 
 ## Klasik yöntem ile karşılaştırma (`karsilastir.py`)
@@ -159,25 +159,58 @@ python karsilastir.py --veri klasor/ --sinir 50  # jpg + Pascal VOC xml klasör�
 Çıktılar: `degerlendirme/karsilastirma/sonuc.json`, `sonuc.md` ve `ornekler/`
 (gerçek | klasik | YOLO yan yana).
 
-**İlk sonuç:** doğrulama setinden 20 görüntü (10 Czech + 10 India, modelin eğitimde
-görmediği), RTX 3050:
+**Sonuç:** doğrulama setinden 75 görüntü (25 Czech + 25 India + 25 United_States; modelin
+eğitimde görmediği, `veri_hazirla.py` ayrımı yeniden kurularak seçildi), RTX 3050:
 
 | Yöntem | TP | FP | FN | Precision | Recall | F1 | ms/görüntü |
 |---|---|---|---|---|---|---|---|
-| Klasik | 0 | 205 | 46 | 0.000 | 0.000 | 0.000 | 7.9 |
-| YOLOv8 | 18 | 4 | 28 | 0.818 | 0.391 | 0.529 | 16.6 |
+| Klasik | 0 | 915 | 154 | 0.000 | 0.000 | 0.000 | 6.9 |
+| YOLOv8 | 94 | 46 | 60 | 0.671 | 0.610 | 0.639 | 31.4 |
 
 - **Klasik yöntem kullanılabilir değil:** ağaç, gökyüzü, tabela ve araçları hasar olarak
-  işaretliyor; düz gri bir görüntüde bile tüm kareyi kaplayan bir kutu üretiyor ve
-  güveni her zaman 0.5. Hiçbir gerçek hasarla IoU ≥ 0.5'te eşleşmedi. Yine de
-  karşılaştırma için temel çizgi (baseline) olarak tutuldu; düzeltmesi backend tarafında.
-- **YOLOv8 temkinli:** tahminlerinin çoğu doğru (precision yüksek) ama hasarların bir
-  kısmını kaçırıyor; genel doğrulama setindeki recall 0.554 ile uyumlu.
-- **Eğitimde olmayan ülkeler** (Norway, China_MotorBike; 12 görüntü) recall 0.05'e
-  düşüyor. Norveç görüntüleri ~4000 px genişliğinde, 640 px'e küçültülünce ince çatlaklar
-  kayboluyor. Türkiye yollarında kullanmadan önce yerel veriyle ince ayar gerekir.
-- 20 görüntü küçük bir örnek; kesin tablo için tüm doğrulama setiyle
-  `python karsilastir.py` çalıştırılmalı.
+  işaretliyor; düz gri bir görüntüde bile tüm kareyi kaplayan bir kutu üretiyor ve güveni
+  her zaman 0.5. Hiçbir gerçek hasarla IoU ≥ 0.5'te eşleşmedi. Bu yüzden web panelinde
+  yalnızca YOLOv8 kullanılıyor; klasik yöntem karşılaştırma için temel çizgi olarak duruyor.
+- Kesin tablo için tüm doğrulama setiyle `python karsilastir.py` çalıştırılmalı.
+
+## Görülmemiş ülkeler için çıkarım ayarı (`ayar_deneyi.py`)
+
+Model yalnızca Czech, India, Japan ve United_States ile eğitildi. Eğitimde hiç
+görülmeyen Norveç ve Çin (motosiklet kamerası) görüntülerinde hasarların çoğu
+kaçırılıyordu. İki ayrı sebep var:
+
+1. **Çözünürlük (Norveç):** görüntüler ~4000×2000 px. Model 640 px ile çalışınca
+   görüntü ~6 kat küçülüyor ve 2–3 px genişliğindeki çatlaklar kayboluyor.
+2. **Görünüm farkı (Çin):** 512 px, yakın çekim, farklı asfalt dokusu. Büyütmek işe
+   yaramıyor (sahte doku üretip başarıyı düşürüyor).
+
+Model **yeniden eğitilmeden** çıkarım tarafında iki ayar eklendi
+(`yolhasar.ml.YoloTespitci` varsayılanları):
+
+- **Uyarlamalı boyut** (`imgsz="oto"`): uzun kenar ≤1000 px → 640, ≤2400 px → 960,
+  daha büyük → 1280. Eğitimdeki ülkelerin görüntüleri 600–720 px olduğu için onlarda
+  hiçbir şey değişmez.
+- **Test anı artırma** (`tta=True`): görüntü yatay çevrilmiş ve farklı ölçeklerde de
+  modelden geçirilip sonuçlar birleştirilir. Görünüm farkına karşı dayanıklılığı artırır.
+  Yanlış alarmı biraz artırdığı için güven eşiği 0.25 → **0.30** yapıldı.
+
+Etiketli görüntülerde F1 (IoU ≥ 0.5):
+
+| Ayar | Eğitimdeki ülkeler (75) | Norveç (30) | Çin (30) | ms (eğitimdeki) |
+|---|---|---|---|---|
+| Eski: 640, eşik 0.25 | **0.648** | 0.159 | 0.227 | 16 |
+| Yalnız uyarlamalı boyut | **0.648** | 0.303 | 0.227 | 14 |
+| **Uyarlamalı + TTA, eşik 0.30 (yeni varsayılan)** | 0.639 | 0.289 | **0.388** | 31 |
+| Sabit 1280 + TTA | 0.572 | 0.304 | 0.187 | 97 |
+
+- Görülmemiş ülkelerde F1 yaklaşık **1.8 kat** arttı; eğitimdeki ülkelerde değişim
+  −0.009 (75 görüntüde ~1 kutu).
+- Eğitimdeki ülkelerde sonucun birebir aynı kalması isteniyorsa `tta=False`
+  (CLI: `--tta-yok`) kullanılabilir; uyarlamalı boyutun Norveç kazancı korunur.
+- Bu bir ince ayar, tam çözüm değil: Türkiye yollarında kullanmadan önce yerel
+  fotoğraflarla modelin ince ayarı (fine-tuning) en büyük kazancı sağlar.
+- Deneyi tekrarlamak için: `python ayar_deneyi.py veri/val_ornek veri/norvec veri/cin`
+  (sonuç `degerlendirme/ayar_deneyi.json`).
 
 ## Ek veri: Roboflow
 
