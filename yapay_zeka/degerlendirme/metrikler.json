@@ -1,0 +1,45 @@
+{
+  "model": "yolov8s_rdd2_best.pt",
+  "genel": {
+    "precision": 0.609,
+    "recall": 0.554,
+    "mAP50": 0.586,
+    "mAP50_95": 0.291
+  },
+  "sinif_bazinda": {
+    "D00": {
+      "ad": "Boyuna çatlak",
+      "precision": 0.6,
+      "recall": 0.618,
+      "mAP50": 0.625,
+      "mAP50_95": 0.352
+    },
+    "D10": {
+      "ad": "Enine çatlak",
+      "precision": 0.587,
+      "recall": 0.535,
+      "mAP50": 0.56,
+      "mAP50_95": 0.26
+    },
+    "D20": {
+      "ad": "Timsah sırtı çatlak",
+      "precision": 0.65,
+      "recall": 0.618,
+      "mAP50": 0.66,
+      "mAP50_95": 0.348
+    },
+    "D40": {
+      "ad": "Çukur",
+      "precision": 0.598,
+      "recall": 0.446,
+      "mAP50": 0.498,
+      "mAP50_95": 0.205
+    }
+  },
+  "hiz_ms": {
+    "preprocess": 0.8,
+    "inference": 10.0,
+    "loss": 0.0,
+    "postprocess": 0.6
+  }
+}

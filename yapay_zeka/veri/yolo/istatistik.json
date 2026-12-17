@@ -1,0 +1,112 @@
+{
+  "Czech": {
+    "train": {
+      "goruntu": 1047,
+      "hasarsiz_goruntu": 141,
+      "kutu": {
+        "D00": 836,
+        "D10": 344,
+        "D20": 134,
+        "D40": 166
+      }
+    },
+    "val": {
+      "goruntu": 185,
+      "hasarsiz_goruntu": 19,
+      "kutu": {
+        "D00": 152,
+        "D10": 55,
+        "D20": 27,
+        "D40": 31
+      }
+    }
+  },
+  "India": {
+    "train": {
+      "goruntu": 3150,
+      "hasarsiz_goruntu": 408,
+      "kutu": {
+        "D00": 1314,
+        "D10": 58,
+        "D20": 1724,
+        "D40": 2694
+      }
+    },
+    "val": {
+      "goruntu": 556,
+      "hasarsiz_goruntu": 75,
+      "kutu": {
+        "D00": 241,
+        "D10": 10,
+        "D20": 297,
+        "D40": 493
+      }
+    }
+  },
+  "Japan": {
+    "train": {
+      "goruntu": 7722,
+      "hasarsiz_goruntu": 1029,
+      "kutu": {
+        "D00": 3465,
+        "D10": 3367,
+        "D20": 5200,
+        "D40": 1939
+      }
+    },
+    "val": {
+      "goruntu": 1363,
+      "hasarsiz_goruntu": 156,
+      "kutu": {
+        "D00": 584,
+        "D10": 612,
+        "D20": 998,
+        "D40": 304
+      }
+    }
+  },
+  "United_States": {
+    "train": {
+      "goruntu": 4084,
+      "hasarsiz_goruntu": 0,
+      "kutu": {
+        "D00": 5747,
+        "D10": 2791,
+        "D20": 699,
+        "D40": 118
+      }
+    },
+    "val": {
+      "goruntu": 721,
+      "hasarsiz_goruntu": 0,
+      "kutu": {
+        "D00": 1003,
+        "D10": 504,
+        "D20": 135,
+        "D40": 17
+      }
+    }
+  },
+  "TOPLAM": {
+    "train": {
+      "goruntu": 16003,
+      "hasarsiz_goruntu": 1578,
+      "kutu": {
+        "D00": 11362,
+        "D10": 6560,
+        "D20": 7757,
+        "D40": 4917
+      }
+    },
+    "val": {
+      "goruntu": 2825,
+      "hasarsiz_goruntu": 250,
+      "kutu": {
+        "D00": 1980,
+        "D10": 1181,
+        "D20": 1457,
+        "D40": 845
+      }
+    }
+  }
+}
