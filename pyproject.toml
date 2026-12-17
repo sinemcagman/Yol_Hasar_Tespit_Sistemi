@@ -13,10 +13,13 @@ requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",
     "opencv-python>=4.8",
+    "Pillow>=10.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+# YOLOv8 çıkarımı. GPU için önce: pip install torch --index-url https://download.pytorch.org/whl/cu126
+ml = ["ultralytics>=8.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
