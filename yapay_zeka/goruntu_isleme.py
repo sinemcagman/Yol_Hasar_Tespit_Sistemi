@@ -5,14 +5,13 @@
 - hasar_puani()    : tespitlerden 0-100 arası yol hasar puanı ve seviye üretir
 - video_kareleri() : videodan her n. kareyi verir (yol kamerası kayıtları için)
 """
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-
 from ayarlar import SINIF_ADLARI, SINIF_AGIRLIK, SINIF_RENK
+from PIL import Image, ImageDraw, ImageFont
 
 _FONT_ADAYLARI = ["C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf",
                   "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
@@ -40,9 +39,9 @@ def kontrast_iyilestir(img: np.ndarray, sinir: float = 2.0, izgara: int = 8) -> 
     """CLAHE: görüntüyü küçük karelere bölüp her birinde histogramı eşitler.
     Sadece parlaklık (L) kanalına uygulanır -> renkler bozulmaz."""
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
-    l, a, b = cv2.split(lab)
+    parlaklik_kanali, a, b = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=sinir, tileGridSize=(izgara, izgara))
-    return cv2.cvtColor(cv2.merge((clahe.apply(l), a, b)), cv2.COLOR_LAB2BGR)
+    return cv2.cvtColor(cv2.merge((clahe.apply(parlaklik_kanali), a, b)), cv2.COLOR_LAB2BGR)
 
 
 def gurultu_azalt(img: np.ndarray) -> np.ndarray:

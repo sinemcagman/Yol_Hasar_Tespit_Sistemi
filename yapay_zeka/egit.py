@@ -14,8 +14,15 @@ import logging
 import shutil
 from pathlib import Path
 
-from ayarlar import (CALISMA_KLASORU, DATA_YAML, PROJE_KLASORU, VARSAYILAN_BATCH,
-                     VARSAYILAN_EPOCH, VARSAYILAN_IMGSZ, VARSAYILAN_MODEL)
+from ayarlar import (
+    CALISMA_KLASORU,
+    DATA_YAML,
+    PROJE_KLASORU,
+    VARSAYILAN_BATCH,
+    VARSAYILAN_EPOCH,
+    VARSAYILAN_IMGSZ,
+    VARSAYILAN_MODEL,
+)
 from uyanik_tut import Uyanik, uykuyu_engelle
 
 MODEL_KLASORU = PROJE_KLASORU / "modeller"
@@ -31,7 +38,8 @@ def pin_memory_kapat() -> None:
     'CUDA error: resource already mapped' verip eğitimi düşürüyor. Ultralytics bunu
     ayar olarak sunmadığı için build_dataloader'ı sarıp pin_memory=False yapıyoruz."""
     from ultralytics.data import build
-    from ultralytics.models.yolo.detect import train as det_train, val as det_val
+    from ultralytics.models.yolo.detect import train as det_train
+    from ultralytics.models.yolo.detect import val as det_val
 
     asil = build.build_dataloader
 
@@ -56,7 +64,7 @@ def eski_yedekleri_sil(trainer) -> None:
 def egit(model_adi: str, epoch: int, batch: int, imgsz: int, ad: str,
          deneme: bool = False, devam: Path | None = None, data: Path = DATA_YAML,
          workers: int = 2) -> Path:
-    from ultralytics import YOLO          # ağır kütüphane: sadece gerekince yükle
+    from ultralytics import YOLO  # ağır kütüphane: sadece gerekince yükle
 
     pin_memory_kapat()
     if uykuyu_engelle():
@@ -165,7 +173,8 @@ def saglam_checkpoint(klasor: Path) -> Path | None:
 def main() -> None:
     ayristirici = argparse.ArgumentParser(description="YOLOv8 yol hasarı eğitimi")
     ayristirici.add_argument("--model", default=VARSAYILAN_MODEL,
-                             help="yolov8n.pt (hızlı) / yolov8s.pt (dengeli) / yolov8m.pt (4 GB'a zor sığar)")
+                             help="yolov8n.pt (hızlı) / yolov8s.pt (dengeli) / "
+                                  "yolov8m.pt (4 GB'a zor sığar)")
     ayristirici.add_argument("--epoch", type=int, default=VARSAYILAN_EPOCH)
     ayristirici.add_argument("--batch", type=int, default=VARSAYILAN_BATCH)
     ayristirici.add_argument("--imgsz", type=int, default=VARSAYILAN_IMGSZ)
@@ -185,12 +194,12 @@ def main() -> None:
         guvenli_egit(ad, args.yeniden_dene)
         return
     try:
-        yol = egit(args.model, args.epoch, args.batch, args.imgsz, ad, args.deneme, args.devam, args.data,
-                   args.workers)
+        yol = egit(args.model, args.epoch, args.batch, args.imgsz, ad, args.deneme, args.devam,
+                   args.data, args.workers)
         print(f"\nModel: {yol}")
     except VeriSetiYokHatasi as hata:
         log.error(hata)
-        raise SystemExit(1)
+        raise SystemExit(1) from None
 
 
 if __name__ == "__main__":

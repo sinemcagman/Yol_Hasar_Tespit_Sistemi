@@ -15,9 +15,8 @@ import json
 import logging
 from pathlib import Path
 
-import numpy as np
-
 import goruntu_isleme as gi
+import numpy as np
 from ayarlar import PROJE_KLASORU, SINIF_ADLARI, SINIFLAR
 
 GORUNTU_UZANTILARI = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
@@ -73,7 +72,7 @@ class HasarTespitci:
                 "kutu": [round(float(v), 1) for v in xyxy],
             }
             for xyxy, c, k in zip(sonuc.boxes.xyxy.tolist(), sonuc.boxes.conf.tolist(),
-                                  sonuc.boxes.cls.tolist())
+                                  sonuc.boxes.cls.tolist(), strict=True)
         ]
         yuk, gen = img.shape[:2]
         return {
@@ -99,7 +98,8 @@ class HasarTespitci:
 
 def main() -> None:
     ayristirici = argparse.ArgumentParser(description="Yol hasarı tespiti")
-    ayristirici.add_argument("--kaynak", type=Path, required=True, help="görüntü, klasör veya video")
+    ayristirici.add_argument("--kaynak", type=Path, required=True,
+                             help="görüntü, klasör veya video")
     ayristirici.add_argument("--model", type=Path, default=None)
     ayristirici.add_argument("--guven", type=float, default=0.25)
     ayristirici.add_argument("--on-isleme", default="otomatik",

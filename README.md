@@ -29,6 +29,7 @@ ruff check .      # kod stili / statik analiz
 
 - [x] Veri modelleri (`yolhasar.models`)
 - [x] Görüntü ön işleme (`yolhasar.preprocessing`)
+- [x] YOLOv8 modeli (RDD2022, mAP50 0.586) ve ana pakete entegrasyon (`yapay_zeka/`, `yolhasar.ml`)
 - [x] Web paneli: hasar haritası, görüntü yükleme, rapor detayı (`web/`)
 - [x] Onarım öncelik raporu: konuma göre birleştirme, CSV ve PDF (`yolhasar.oncelik`)
 

@@ -15,8 +15,15 @@ import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from ayarlar import (DATA_YAML, DOGRULAMA_ORANI, HAM_KLASOR, RASTGELE_TOHUM,
-                     SINIF_ADLARI, SINIFLAR, YOLO_KLASORU)
+from ayarlar import (
+    DATA_YAML,
+    DOGRULAMA_ORANI,
+    HAM_KLASOR,
+    RASTGELE_TOHUM,
+    SINIF_ADLARI,
+    SINIFLAR,
+    YOLO_KLASORU,
+)
 
 ARKA_PLAN_ORANI = 0.15   # hasarsız görüntüler: hasarlıların en fazla %15'i kadar
 
@@ -29,7 +36,7 @@ class EtiketHatasi(Exception):
 
 def goruntu_boyutu(goruntu_yolu: Path) -> tuple[int, int]:
     """XML'de <size> yoksa görüntüyü açıp boyutunu okur."""
-    from PIL import Image          # sadece gerekirse yüklensin
+    from PIL import Image  # sadece gerekirse yüklensin
     with Image.open(goruntu_yolu) as img:
         return img.size            # (genişlik, yükseklik)
 

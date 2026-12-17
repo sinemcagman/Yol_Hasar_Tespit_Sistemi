@@ -57,7 +57,8 @@ def ekle(indirilen: Path, onek: str) -> dict[str, int]:
                     yeni.append(" ".join([str(SINIFLAR.index(hedef_sinif))] + parca[1:]))
             if not yeni:
                 continue
-            goruntu = next((p for p in (indirilen / rf_bolum / "images").glob(f"{txt.stem}.*")), None)
+            adaylar = (indirilen / rf_bolum / "images").glob(f"{txt.stem}.*")
+            goruntu = next(adaylar, None)
             if goruntu is None:
                 continue
             ad = f"{onek}_{txt.stem}"
@@ -78,11 +79,12 @@ def main() -> None:
 
     anahtar = os.environ.get("ROBOFLOW_API_KEY")
     if not anahtar:
-        raise SystemExit("ROBOFLOW_API_KEY ortam değişkeni yok (dosyanın başındaki açıklamaya bakın).")
+        raise SystemExit(
+            "ROBOFLOW_API_KEY ortam değişkeni yok (dosyanın başındaki açıklamaya bakın).")
     if not (YOLO_KLASORU / "images" / "train").is_dir():
         raise SystemExit("Önce ana seti hazırlayın: python veri_hazirla.py")
 
-    from roboflow import Roboflow          # pip install roboflow
+    from roboflow import Roboflow  # pip install roboflow
     hedef = VERI_KLASORU / "roboflow" / f"{args.proje}_v{args.surum}"
     proje = Roboflow(api_key=anahtar).workspace(args.calisma_alani).project(args.proje)
     proje.version(args.surum).download("yolov8", location=str(hedef))

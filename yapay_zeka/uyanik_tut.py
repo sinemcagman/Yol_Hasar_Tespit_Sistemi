@@ -119,7 +119,8 @@ def surec_yasiyor_mu(pid: int) -> bool:
 
 
 def main() -> None:
-    ayristirici = argparse.ArgumentParser(description="Bir süreç bitene kadar bilgisayarı uyanık tut")
+    ayristirici = argparse.ArgumentParser(
+        description="Bir süreç bitene kadar bilgisayarı uyanık tut")
     ayristirici.add_argument("--pid", type=int)
     ayristirici.add_argument("--geri-yukle", action="store_true",
                              help="yarıda kalan eğitimin değiştirdiği güç ayarlarını geri al")
