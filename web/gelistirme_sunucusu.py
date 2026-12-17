@@ -30,7 +30,7 @@ from email.policy import HTTP
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import cv2
 import numpy as np
@@ -43,6 +43,7 @@ from yolhasar import __version__  # noqa: E402
 from yolhasar.classical.pipeline import klasik_tespit  # noqa: E402
 from yolhasar.gps import gps_oku  # noqa: E402
 from yolhasar.models import HasarTuru, Konum, Kutu, Rapor  # noqa: E402
+from yolhasar.oncelik import VARSAYILAN_BIRLESTIRME_M, csv_metni, oncelik_listesi  # noqa: E402
 from yolhasar.preprocessing import kaydet, yukle  # noqa: E402
 from yolhasar.storage import database as db  # noqa: E402
 
@@ -175,6 +176,16 @@ class Depo:
         with self._baglan() as b:
             kayit = db.rapor_getir(b, rapor_id)
             return _rapor_json(kayit, self._ek(b, rapor_id), detay=True) if kayit else None
+
+    def kayitlar(self) -> list[dict]:
+        """``rapor_getir`` biçiminde tüm kayıtlar (öncelik hesabı için)."""
+        with self._baglan() as b:
+            return [db.rapor_getir(b, r["id"]) for r in db.rapor_listesi(b)]
+
+    def ek_bilgiler(self) -> dict[int, str]:
+        """rapor id -> özgün dosya adı."""
+        with self._baglan() as b:
+            return {r["rapor_id"]: r["dosya_adi"] for r in b.execute("SELECT * FROM panel_ek")}
 
     def goruntu_yolu(self, rapor_id: int) -> Path | None:
         with self._baglan() as b:
@@ -466,7 +477,39 @@ class Isleyici(BaseHTTPRequestHandler):
                 raise ApiHatasi(HTTPStatus.NOT_FOUND, "Görüntü bulunamadı.")
             tur = mimetypes.guess_type(dosya.name)[0] or "application/octet-stream"
             return self._gonder(200, dosya.read_bytes(), tur)
+        if yol and yol[0] in ("oncelik", "oncelik.csv"):
+            return self._oncelik(yol[0], parse_qs(url.query))
         raise ApiHatasi(HTTPStatus.NOT_FOUND, "Uç nokta bulunamadı.")
+
+    def _oncelik(self, uc: str, sorgu: dict) -> None:
+        try:
+            mesafe = float(sorgu.get("birlestirme_m", [VARSAYILAN_BIRLESTIRME_M])[0])
+        except ValueError:
+            raise ApiHatasi(HTTPStatus.BAD_REQUEST, "birlestirme_m sayı olmalı.") from None
+        if not 0 <= mesafe <= 500:
+            raise ApiHatasi(HTTPStatus.BAD_REQUEST, "birlestirme_m 0 ile 500 arasında olmalı.")
+        kayitlar = self.depo.kayitlar()
+        for k in kayitlar:  # tarihleri yerel saate çevir
+            k["rapor"]["olusturma_tarihi"] = _iso(k["rapor"]["olusturma_tarihi"])
+        satirlar = oncelik_listesi(kayitlar, mesafe)
+        ekler = self.depo.ek_bilgiler()
+        if uc == "oncelik.csv":
+            ad = f"onarim_oncelik_{datetime.now():%Y%m%d}.csv"
+            return self._gonder(
+                200, csv_metni(satirlar).encode("utf-8"), "text/csv; charset=utf-8",
+                {"Content-Disposition": f'attachment; filename="{ad}"'},
+            )
+        sozlukler = []
+        for satir in satirlar:
+            d = satir.sozluk()
+            d["dosyalar"] = [ekler.get(i, ad) for i, ad in zip(satir.rapor_idleri, d["dosyalar"],
+                                                              strict=True)]
+            sozlukler.append(d)
+        self._json({
+            "olusturma_tarihi": datetime.now().isoformat(timespec="seconds"),
+            "birlestirme_m": mesafe,
+            "satirlar": sozlukler,
+        })
 
     def _post(self) -> None:
         if urlparse(self.path).path.rstrip("/") != "/api/tespit":
