@@ -11,7 +11,8 @@ def uyarlamali_esikleme(
     blok_boyutu: int = 11,
     sabit: int = 2,
 ) -> np.ndarray:
-    """Görüntüye uyarlamalı eşikleme uygular."""
+    """Görüntüye uyarlamalı eşikleme uygular
+    Koyu yol hasaralarını beyaz, açık zemin bölgelerini siyah belirginleştirir"""
 
     if goruntu.ndim != 2:
         raise ValueError("Eşikleme gri tonlamalı görüntü bekler.")
@@ -23,7 +24,7 @@ def uyarlamali_esikleme(
         goruntu,
         255,
         cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY,
+        cv2.THRESH_BINARY_INV,
         blok_boyutu,
         sabit,
     )
