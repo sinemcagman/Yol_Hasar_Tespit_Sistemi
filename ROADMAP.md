@@ -64,7 +64,7 @@ karşılaştırılır.
 - [ ] **PR 16** — REST API (FastAPI): görüntü yükleme, sonuç sorgulama
 
 ### Faz 5 — Arayüz ve dağıtım
-- [ ] **PR 17** — Web paneli: hasarların harita üzerinde gösterimi (Leaflet)
+- [x] **PR 17** — Web paneli: hasarların harita üzerinde gösterimi (Leaflet)
 - [ ] **PR 18** — Onarım önceliklendirme raporu (CSV/PDF)
 - [ ] **PR 19** — Docker ile dağıtım
 - [ ] **PR 20** — Uçtan uca testler ve son dokümantasyon

@@ -29,9 +29,19 @@ ruff check .      # kod stili / statik analiz
 
 - [x] Veri modelleri (`yolhasar.models`)
 - [x] Görüntü ön işleme (`yolhasar.preprocessing`)
+- [x] Web paneli: hasar haritası, görüntü yükleme, rapor detayı (`web/`)
 
 Ön işleme adımlarını bir görüntü üzerinde görmek için:
 
 ```bash
 python scripts/on_isleme_demo.py yol.jpg adimlar.png
 ```
+
+Web panelini açmak için (FastAPI hazır olana kadar geliştirme sunucusuyla):
+
+```bash
+python web/gelistirme_sunucusu.py      # http://127.0.0.1:8000
+```
+
+Ayrıntılar: [web/README.md](web/README.md), backend sözleşmesi:
+[web/API_SOZLESMESI.md](web/API_SOZLESMESI.md).
