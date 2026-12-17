@@ -1,87 +1,83 @@
-// Onarım öncelik raporu: tablo, özet, CSV indirme ve yazdırarak PDF.
+// Onarım öncelik raporu: özet, bölge tablosu, CSV indirme ve yazdırarak PDF.
 import {
-  $, TURLER, api, baglantiyiKontrolEt, hataGoster, html, koordinat,
-  puanCubugu, siddetRozeti, tarih, turEtiketi,
+  $, ONCELIKLER, TURLER, api, baglantiyiKontrolEt, hataGoster, html, ikon, koordinat,
+  oncelikRozeti, puanCubugu, siddetRozeti, tarih, turEtiketi,
 } from "./ortak.js";
 
-const ONCELIKLER = {
-  acil: { ad: "Acil", renk: "#cf3328", derece: 3 },
-  yuksek: { ad: "Yüksek", renk: "#e0701c", derece: 2 },
-  orta: { ad: "Orta", renk: "#c99a00", derece: 1 },
-  dusuk: { ad: "Düşük", renk: "#2f9466", derece: 0 },
-};
-
+const OZET_IKONU = { acil: ["alert-triangle", "tehlike"], yuksek: ["clock", "turuncu"],
+                     orta: ["calendar", "uyari"], dusuk: ["tools", "basari"] };
 let veri = null;
 
 function ozetCiz(satirlar) {
-  $("#ozet").innerHTML = Object.entries(ONCELIKLER)
-    .map(([kod, o]) => {
-      const n = satirlar.filter((s) => s.oncelik === kod).length;
-      const sure = { acil: "24 saat içinde", yuksek: "1 hafta içinde", orta: "1 ay içinde", dusuk: "Planlı bakımda" }[kod];
-      return html`
-        <div class="kart istatistik" style="--renk:${o.renk}">
-          <div class="deger">${n}</div>
-          <div class="etiket"><b>${o.ad}</b> · ${sure}</div>
-        </div>`;
-    })
-    .join("");
+  $("#ozet").innerHTML = String(html`${Object.entries(ONCELIKLER).map(([kod, o]) => {
+    const [ad, ton] = OZET_IKONU[kod];
+    const n = satirlar.filter((s) => s.oncelik === kod).length;
+    return html`
+      <div class="kart kpi">
+        <span class="kpi-ikon ${ton}">${ikon(ad)}</span>
+        <div><div class="deger">${n}</div><div class="etiket">${o.ad} · ${o.sure}</div></div>
+      </div>`;
+  })}`);
 }
 
-function konumHucresi(s) {
-  if (!s.konum) return html`<span class="kod">Konum yok</span>`;
-  return html`<a class="kod" href="index.html?sec=${s.rapor_idleri[0]}" title="Haritada göster">${koordinat(s.konum)}</a>`;
-}
-
-function raporlarHucresi(s) {
-  return s.rapor_idleri.map((id, i) =>
-    html`${i ? ", " : ""}<a href="rapor.html?id=${id}" title="${(s.dosyalar || [])[i] || ""}">#${id}</a>`);
+function iskeletCiz() {
+  $("#tablo").innerHTML = `<div class="kart-ic yigin" aria-hidden="true" style="gap:14px">${
+    Array.from({ length: 5 }, () => '<span class="iskelet" style="height:18px"></span>').join("")}</div>`;
 }
 
 function tabloCiz() {
   const enAz = ONCELIKLER[$("#seviye").value].derece;
   const satirlar = veri.satirlar.filter((s) => ONCELIKLER[s.oncelik].derece >= enAz);
   ozetCiz(veri.satirlar);
-  $("#yazdir-baslik").textContent =
-    `Yol Hasar Tespit Sistemi · Onarım öncelik raporu · ${tarih(veri.olusturma_tarihi)} · ` +
-    `birleştirme ${veri.birlestirme_m} m · ${satirlar.length} bölge`;
+  $("#bolge-sayisi").textContent = `(${satirlar.length})`;
+  $("#yazdir-bilgi").textContent =
+    `${tarih(veri.olusturma_tarihi)} · birleştirme ${veri.birlestirme_m} m · ${satirlar.length} bölge`;
 
   if (!satirlar.length) {
-    $("#tablo").innerHTML = veri.satirlar.length
-      ? '<div class="bos"><strong>Bu seviyede bölge yok</strong>Öncelik filtresini genişletin.</div>'
-      : '<div class="bos"><strong>Onarım gerektiren bölge yok</strong>Hasar içeren rapor bulunmuyor.</div>';
+    $("#tablo").innerHTML = String(veri.satirlar.length
+      ? html`<div class="bos"><span class="bos-ikon">${ikon("filter")}</span><strong>Bu seviyede bölge yok</strong>
+          <p>“Göster” filtresini genişleterek daha düşük öncelikli bölgeleri de listeleyin.</p></div>`
+      : html`<div class="bos"><span class="bos-ikon">${ikon("circle-check")}</span><strong>Onarım bekleyen bölge yok</strong>
+          <p>Hasar içeren bir rapor olduğunda bölgeler burada, en acilden başlayarak sıralanır.</p>
+          <a class="dugme ana" href="yukle.html">${ikon("photo-up")}Görüntü yükle</a></div>`);
     return;
   }
-  $("#tablo").innerHTML = html`
+
+  $("#tablo").innerHTML = String(html`
     <table class="tablo">
       <thead><tr>
-        <th class="sayi">#</th><th>Öncelik</th><th>Öncelik puanı</th><th>Önerilen süre</th>
-        <th>Baskın hasar</th><th>En yüksek şiddet</th><th class="sayi">Tespit</th>
+        <th class="sayi">#</th><th>Öncelik</th><th>Puan</th><th>Süre</th>
+        <th>Baskın hasar</th><th>Şiddet</th><th class="sayi">Hasar</th>
         <th>Konum</th><th>Raporlar</th><th>Son rapor</th>
       </tr></thead>
       <tbody>${satirlar.map((s) => {
         const o = ONCELIKLER[s.oncelik];
-        const turler = Object.entries(s.tur_sayilari)
+        const dagilim = Object.entries(s.tur_sayilari)
           .map(([k, n]) => `${(TURLER[k] || { ad: k }).ad} ×${n}`).join(", ");
         return html`<tr>
           <td class="sayi sira">${s.sira}</td>
-          <td><span class="oncelik" style="--renk:${o.renk}">${o.ad}</span></td>
+          <td>${oncelikRozeti(s.oncelik)}</td>
           <td>${puanCubugu(s.oncelik_puani, o.renk)}</td>
-          <td>${s.onerilen_sure}</td>
-          <td title="${turler}">${s.baskin_tur ? turEtiketi(s.baskin_tur) : "—"}</td>
+          <td class="birincil tek-satir">${s.onerilen_sure}</td>
+          <td title="${dagilim}">${s.baskin_tur ? turEtiketi(s.baskin_tur) : "—"}</td>
           <td>${siddetRozeti(s.en_yuksek_siddet)}</td>
           <td class="sayi">${s.tespit_sayisi}</td>
-          <td>${konumHucresi(s)}</td>
-          <td>${raporlarHucresi(s)}</td>
-          <td>${tarih(s.son_tarih)}</td>
+          <td class="tek-satir">${s.konum
+            ? html`<a href="index.html?sec=${s.rapor_idleri[0]}" title="Haritada göster">${koordinat(s.konum)}</a>`
+            : html`<span class="soluk">Konumsuz</span>`}</td>
+          <td>${s.rapor_idleri.map((id, i) =>
+            html`${i ? ", " : ""}<a href="rapor.html?id=${id}" title="${(s.dosyalar || [])[i] || ""}">#${id}</a>`)}</td>
+          <td class="ikincil tek-satir">${tarih(s.son_tarih)}</td>
         </tr>`;
       })}</tbody>
-    </table>`;
+    </table>`);
 }
 
 async function yukle() {
   const mesafe = $("#mesafe").value;
   $("#csv").href = api.oncelikCsvUrl(mesafe);
   $("#durum").innerHTML = "";
+  iskeletCiz();
   try {
     veri = await api.oncelik(mesafe);
     tabloCiz();

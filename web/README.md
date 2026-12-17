@@ -3,7 +3,8 @@
 Tespit edilen yol hasarlarını harita üzerinde izlemek, yeni görüntü yüklemek ve onarım
 önceliklerini raporlamak için tarayıcı arayüzü. Sade HTML + CSS + JavaScript
 (ES modülleri); derleme adımı yok. Harita için [Leaflet](https://leafletjs.com) ve
-OpenStreetMap kullanılır (internet bağlantısı gerekir).
+OpenStreetMap kullanılır (internet bağlantısı gerekir, API anahtarı gerekmez).
+Görsel kararlar kök dizindeki `DESIGN.md` dosyasında.
 
 ## Çalıştırma
 
@@ -54,6 +55,8 @@ API farklı bir adreste çalışacaksa her sayfada `ortak.js`'ten önce şu tan�
 web/
 ├── index.html, yukle.html, rapor.html, oncelik.html
 ├── static/css/stil.css          # tüm stiller (yazdırma stilleri dahil)
+├── static/img/ikonlar.svg       # Tabler Icons sprite'ı (MIT)
+├── static/img/logo.svg          # logo ve favicon
 ├── static/js/ortak.js           # API istemcisi, sabitler, biçimlendirme, güvenli HTML şablonu
 ├── static/js/kutular.js         # görüntü + tespit kutularını canvas'a çizme
 ├── static/js/tespit_gorunumu.js # görüntü + tespit tablosu bileşeni
@@ -61,3 +64,15 @@ web/
 ├── API_SOZLESMESI.md
 └── gelistirme_sunucusu.py
 ```
+
+## Üçüncü taraf varlıklar
+
+| Varlık | Lisans | Nereden |
+|---|---|---|
+| Leaflet 1.9.4 | BSD-2-Clause | unpkg CDN |
+| OpenStreetMap harita karoları | ODbL (atıf haritada) | tile.openstreetmap.org |
+| Nunito yazı tipi | SIL OFL 1.1 | Google Fonts |
+| Tabler Icons (38 ikon) | MIT | `static/img/ikonlar.svg` |
+
+OpenStreetMap'in karo sunucusu yoğun kullanım için tasarlanmamıştır; belediye ölçeğinde
+canlıya alırken kendi karo sunucusu ya da ücretli bir sağlayıcı kullanılmalıdır.

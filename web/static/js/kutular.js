@@ -74,7 +74,7 @@ export class KutuCizici {
 
       if (this.etiketler) {
         const yazi = `${(TURLER[t.tur] || { ad: t.tur }).ad} ${Math.round(t.guven * 100)}%`;
-        c.font = `600 ${yaziBoyu}px "Segoe UI", system-ui, sans-serif`;
+        c.font = `700 ${yaziBoyu}px Nunito, "Segoe UI", system-ui, sans-serif`;
         const w = c.measureText(yazi).width + yaziBoyu * 0.7;
         const h = yaziBoyu * 1.5;
         const ust = k.y - h >= 0 ? k.y - h : k.y;

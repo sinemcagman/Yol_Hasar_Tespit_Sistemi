@@ -3,66 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hasar Haritası · Yol Hasar Paneli</title>
+  <title>Hasar haritası · Yol Hasar Tespit Sistemi</title>
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="static/css/stil.css">
 </head>
-<body class="harita-sayfasi">
-  <header class="ust">
-    <a class="marka" href="index.html"><span class="marka-isaret"><span>!</span></span><span class="marka-yazi">Yol Hasar Paneli</span></a>
-    <nav class="menu" aria-label="Ana menü">
-      <a href="index.html" aria-current="page">Harita</a>
-      <a href="yukle.html">Görüntü Yükle</a>
-      <a href="oncelik.html">Öncelik Raporu</a>
+<body>
+  <aside class="yan-menu" id="yan-menu">
+    <a class="marka" href="index.html">
+      <img class="marka-isaret" src="static/img/logo.svg" alt="" width="32" height="32">
+      <span>Yol Hasar<small>Tespit Sistemi</small></span>
+    </a>
+    <nav aria-label="Ana menü">
+      <div class="menu-grup"><span>İzleme</span>
+        <a href="index.html" aria-current="page"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#map"/></svg>Hasar haritası</a>
+        <a href="yukle.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg>Görüntü yükle</a>
+      </div>
+      <div class="menu-grup"><span>Raporlar</span>
+        <a href="oncelik.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#list-check"/></svg>Onarım önceliği</a>
+      </div>
     </nav>
-    <div class="baglanti-durumu" aria-live="polite"><span>Bağlanıyor…</span></div>
-  </header>
+    <div class="menu-alt">
+      <div class="model-durumu" id="model-durumu" aria-live="polite">
+        <span class="nokta"></span>
+        <div><b>Model kontrol ediliyor</b><span>YOLOv8s · RDD2022</span></div>
+      </div>
+    </div>
+  </aside>
+  <div class="perde" data-menu-kapat></div>
 
-  <main class="harita-duzen">
-    <aside class="yan-panel" aria-label="Raporlar ve filtreler">
-      <div class="yan-ust">
-        <div class="mini-istatistik">
-          <div><b id="ist-rapor">–</b><span>Rapor</span></div>
-          <div><b id="ist-tespit">–</b><span>Tespit</span></div>
-          <div class="kritik"><b id="ist-kritik">–</b><span>Kritik</span></div>
-        </div>
+  <div class="ana-alan">
+    <header class="ust-cubuk">
+      <button class="dugme hayalet ikonlu menu-dugmesi" type="button" data-menu-ac
+              aria-label="Menüyü aç" aria-controls="yan-menu" aria-expanded="false"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#menu-4"/></svg></button>
+      <span class="bosluk"></span>
+      <span class="ust-tarih"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#calendar"/></svg><span id="bugun"></span></span>
+    <a class="dugme ana kucuk" href="yukle.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg><span class="gizle-mobil">Görüntü yükle</span></a>
+    </header>
 
-        <div class="alan">
-          <span class="alan-baslik" id="tur-baslik">Hasar türü</span>
-          <div class="secenekler" id="tur-filtre" role="group" aria-labelledby="tur-baslik"></div>
-        </div>
-        <div class="alan">
-          <span class="alan-baslik" id="siddet-baslik">En yüksek şiddet</span>
-          <div class="secenekler" id="siddet-filtre" role="group" aria-labelledby="siddet-baslik"></div>
-        </div>
-        <div class="alan">
-          <label for="arama">Ara</label>
-          <input class="girdi" id="arama" type="search" placeholder="Dosya adı…" autocomplete="off">
+    <main class="icerik">
+      <div class="sayfa-ust">
+        <div>
+          <h1>Hasar haritası</h1>
+          <ol class="kirinti" aria-label="Konum"><li><a href="index.html">Yol Hasar</a></li><li>İzleme</li><li aria-current="page">Hasar haritası</li></ol>
         </div>
       </div>
 
-      <div class="liste-baslik">
-        <span id="liste-sayac" aria-live="polite">Yükleniyor…</span>
-        <label>Sırala
-          <select id="siralama" class="girdi" style="height:30px;width:auto;padding:0 6px;font-size:13px">
-            <option value="puan">Puana göre</option>
-            <option value="tarih">Tarihe göre</option>
-          </select>
-        </label>
-      </div>
-      <ul class="rapor-listesi" id="rapor-listesi"></ul>
-    </aside>
+      <section class="kpi-sirasi" aria-label="Özet">
+        <a class="kart kpi" href="oncelik.html" title="Onarım önceliğine git">
+          <span class="kpi-ikon tehlike"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#alert-triangle"/></svg></span>
+          <div><div class="deger" id="ist-acil">–</div><div class="etiket">Acil onarım bekleyen bölge</div></div>
+        </a>
+        <div class="kart kpi">
+          <span class="kpi-ikon turuncu"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#stack-2"/></svg></span>
+          <div><div class="deger" id="ist-tespit">–</div><div class="etiket">Tespit edilen hasar</div></div>
+        </div>
+        <div class="kart kpi">
+          <span class="kpi-ikon"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo"/></svg></span>
+          <div><div class="deger" id="ist-rapor">–</div><div class="etiket">İşlenen görüntü</div></div>
+        </div>
+        <div class="kart kpi">
+          <span class="kpi-ikon notr"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#map-pin"/></svg></span>
+          <div><div class="deger" id="ist-konumsuz">–</div><div class="etiket">Konumu olmayan rapor</div></div>
+        </div>
+      </section>
 
-    <section class="harita-kap" aria-label="Hasar haritası">
-      <div id="harita"></div>
-      <div class="harita-uyari" id="harita-uyari"></div>
-      <div class="lejant kart" id="lejant">
-        <b>Şiddet</b>
-      </div>
-    </section>
-  </main>
+      <section class="kart harita-kart" aria-label="Harita ve rapor listesi">
+        <div class="harita-kap">
+          <div id="harita" role="region" aria-label="Hasar haritası"></div>
+          <div class="harita-ustu lejant" id="lejant" aria-label="Şiddet renkleri"></div>
+          <div class="harita-ustu harita-bos gizli" id="harita-bos"></div>
+        </div>
+
+        <div class="liste-panel">
+          <div class="liste-arac">
+            <label class="arama">
+              <span class="ekran-okuyucu">Dosya adında ara</span>
+              <svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#search"/></svg>
+              <input class="girdi" id="arama" type="search" placeholder="Dosya adında ara" autocomplete="off">
+            </label>
+            <div class="satir">
+              <details class="acilir" id="tur-acilir">
+                <summary class="dugme kucuk">Hasar türü <span class="sayac gizli" id="tur-sayac"></span><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#chevron-down"/></svg></summary>
+                <div class="acilir-menu" id="tur-filtre"></div>
+              </details>
+              <details class="acilir" id="siddet-acilir">
+                <summary class="dugme kucuk">Şiddet <span class="sayac gizli" id="siddet-sayac"></span><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#chevron-down"/></svg></summary>
+                <div class="acilir-menu sag" id="siddet-filtre"></div>
+              </details>
+            </div>
+          </div>
+          <div class="liste-ozet">
+            <span id="liste-sayac" aria-live="polite">Yükleniyor</span>
+            <label class="alan-yatay">Sırala
+              <select id="siralama" class="girdi" style="height:30px;font-size:12.5px">
+                <option value="puan">Şiddete göre</option>
+                <option value="tarih">En yeni</option>
+              </select>
+            </label>
+          </div>
+          <ul class="rapor-listesi" id="rapor-listesi" aria-label="Raporlar"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

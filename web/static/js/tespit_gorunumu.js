@@ -1,5 +1,5 @@
 // İşaretli görüntü + tespit tablosu. Rapor detayı ve yükleme sonuçlarında ortak kullanılır.
-import { $, $$, SIDDETLER, TURLER, api, ham, html, puanCubugu, sayi, siddetRozeti, yuzde } from "./ortak.js";
+import { $, $$, SIDDETLER, api, html, ikon, puanCubugu, sayi, siddetRozeti, turEtiketi, yuzde } from "./ortak.js";
 import { KutuCizici, goruntuYukle } from "./kutular.js";
 
 let sayac = 0;
@@ -7,58 +7,59 @@ let sayac = 0;
 /**
  * @param {HTMLElement} kap  İçine çizilecek eleman
  * @param {object} rapor     RaporDetay
+ * @param {object} [secenek] { baslik: kart başlığına eklenecek HTML }
  * @returns {Promise<KutuCizici|null>}
  */
-export async function tespitGorunumu(kap, rapor) {
+export async function tespitGorunumu(kap, rapor, secenek = {}) {
   const no = ++sayac;
   const satirlar = rapor.tespitler.map((t, i) => {
-    const tur = TURLER[t.tur] || { ad: t.tur, renk: "#999" };
     const k = t.kutu;
     return html`
       <tr data-indeks="${i}" tabindex="0">
-        <td><span class="tur-etiket" style="--renk:${tur.renk}">${tur.ad}</span> <span class="kod">${t.tur}</span></td>
+        <td>${turEtiketi(t.tur)} <span class="soluk">${t.tur}</span></td>
         <td>${siddetRozeti(t.siddet)}</td>
         <td>${puanCubugu(t.puan, (SIDDETLER[t.siddet] || {}).renk)}</td>
         <td class="sayi">${yuzde(t.guven)}</td>
-        <td class="sayi kod">${sayi(k.genislik, 0)}×${sayi(k.yukseklik, 0)} px</td>
+        <td class="sayi ikincil gizle-mobil">${sayi(k.genislik, 0)} × ${sayi(k.yukseklik, 0)}</td>
       </tr>`;
   });
 
-  kap.innerHTML = html`
-    <div class="kart">
-      <div class="kart-baslik">
-        <h2>Görüntü</h2>
-        <div class="goruntu-arac">
-          <label><input type="checkbox" data-ayar="kutular" checked> Kutular</label>
-          <label><input type="checkbox" data-ayar="etiketler" checked> Etiketler</label>
-          <label for="renk-${no}">Renk</label>
-          <select id="renk-${no}" class="girdi" data-ayar="renk" style="height:30px;width:auto;padding:0 6px;font-size:13px">
-            <option value="tur">Hasar türü</option>
-            <option value="siddet">Şiddet</option>
-          </select>
+  kap.innerHTML = String(html`
+    <div class="yigin">
+      <div class="kart">
+        <div class="kart-ust">
+          ${secenek.baslik || html`<h2>Görüntü</h2>`}
+          <div class="arac-grubu">
+            <label class="onay-kutusu"><input type="checkbox" data-ayar="kutular" checked>Kutular</label>
+            <label class="onay-kutusu"><input type="checkbox" data-ayar="etiketler" checked>Etiketler</label>
+            <label class="ekran-okuyucu" for="renk-${no}">Kutu rengi</label>
+            <select id="renk-${no}" class="girdi" data-ayar="renk" style="height:32px;width:auto;font-size:13px">
+              <option value="tur">Türe göre renk</option>
+              <option value="siddet">Şiddete göre renk</option>
+            </select>
+          </div>
         </div>
+        <div class="kart-ic"><div class="goruntu-kap"><canvas></canvas></div></div>
       </div>
-      <div class="kart-ic">
-        <div class="goruntu-kap"><canvas></canvas></div>
+      <div class="kart">
+        <div class="kart-ust"><h2>Tespit edilen hasarlar</h2><span class="yan">${rapor.tespitler.length} adet</span></div>
+        ${rapor.tespitler.length
+          ? html`<div class="tablo-kap"><table class="tablo">
+              <thead><tr><th>Tür</th><th>Şiddet</th><th>Puan</th><th class="sayi">Güven</th><th class="sayi gizle-mobil">Boyut (px)</th></tr></thead>
+              <tbody>${satirlar}</tbody>
+            </table></div>`
+          : html`<div class="bos"><span class="bos-ikon">${ikon("circle-check")}</span><strong>Hasar tespit edilmedi</strong>
+              <p>Model bu görüntüde güven eşiğinin üzerinde bir hasar bulmadı. Şüpheli bir yer varsa görüntüyü daha yakından çekip yeniden yükleyin.</p></div>`}
       </div>
-    </div>
-    <div class="kart" style="margin-top:18px">
-      <div class="kart-baslik"><h2>Tespitler</h2><span class="kod">${rapor.tespitler.length} adet</span></div>
-      ${rapor.tespitler.length
-        ? html`<div class="tablo-kap"><table class="tablo">
-            <thead><tr><th>Tür</th><th>Şiddet</th><th>Puan</th><th class="sayi">Güven</th><th class="sayi">Boyut</th></tr></thead>
-            <tbody>${ham(satirlar.join(""))}</tbody>
-          </table></div>`
-        : html`<div class="bos"><strong>Hasar tespit edilmedi</strong>Bu görüntüde işaretlenecek bir şey bulunamadı.</div>`}
-    </div>`;
+    </div>`);
 
   const tuval = $("canvas", kap);
-  let cizici = null;
+  let cizici;
   try {
     const img = await goruntuYukle(api.url(rapor.goruntu_url));
     cizici = new KutuCizici(tuval, img, rapor.tespitler);
   } catch (hata) {
-    $(".goruntu-kap", kap).outerHTML = html`<div class="bildirim hata">${hata.message}</div>`;
+    $(".goruntu-kap", kap).outerHTML = String(html`<div class="bildirim hata">${ikon("alert-circle")}<div>${hata.message}</div></div>`);
     return null;
   }
 
@@ -70,12 +71,12 @@ export async function tespitGorunumu(kap, rapor) {
     })
   );
 
-  const satirlarEl = $$("tbody tr", kap);
+  const satirEl = $$("tbody tr", kap);
   const isaretle = (i) => {
     cizici.vurgula(i);
-    satirlarEl.forEach((tr) => tr.classList.toggle("etkin", Number(tr.dataset.indeks) === i));
+    satirEl.forEach((tr) => tr.classList.toggle("etkin", Number(tr.dataset.indeks) === i));
   };
-  satirlarEl.forEach((tr) => {
+  satirEl.forEach((tr) => {
     const i = Number(tr.dataset.indeks);
     tr.addEventListener("mouseenter", () => isaretle(i));
     tr.addEventListener("focus", () => isaretle(i));

@@ -3,70 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Görüntü Yükle · Yol Hasar Paneli</title>
+  <title>Görüntü yükle · Yol Hasar Tespit Sistemi</title>
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="static/css/stil.css">
 </head>
 <body>
-  <header class="ust">
-    <a class="marka" href="index.html"><span class="marka-isaret"><span>!</span></span><span class="marka-yazi">Yol Hasar Paneli</span></a>
-    <nav class="menu" aria-label="Ana menü">
-      <a href="index.html">Harita</a>
-      <a href="yukle.html" aria-current="page">Görüntü Yükle</a>
-      <a href="oncelik.html">Öncelik Raporu</a>
+  <aside class="yan-menu" id="yan-menu">
+    <a class="marka" href="index.html">
+      <img class="marka-isaret" src="static/img/logo.svg" alt="" width="32" height="32">
+      <span>Yol Hasar<small>Tespit Sistemi</small></span>
+    </a>
+    <nav aria-label="Ana menü">
+      <div class="menu-grup"><span>İzleme</span>
+        <a href="index.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#map"/></svg>Hasar haritası</a>
+        <a href="yukle.html" aria-current="page"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg>Görüntü yükle</a>
+      </div>
+      <div class="menu-grup"><span>Raporlar</span>
+        <a href="oncelik.html"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#list-check"/></svg>Onarım önceliği</a>
+      </div>
     </nav>
-    <div class="baglanti-durumu" aria-live="polite"><span>Bağlanıyor…</span></div>
-  </header>
-
-  <main class="sayfa">
-    <div class="sayfa-baslik">
-      <div>
-        <h1>Görüntü yükle</h1>
-        <p>Yol fotoğraflarını yükleyin; hasarlar tespit edilip puanlanır ve haritaya eklenir.</p>
+    <div class="menu-alt">
+      <div class="model-durumu" id="model-durumu" aria-live="polite">
+        <span class="nokta"></span>
+        <div><b>Model kontrol ediliyor</b><span>YOLOv8s · RDD2022</span></div>
       </div>
     </div>
+  </aside>
+  <div class="perde" data-menu-kapat></div>
 
-    <div class="yukle-duzen">
-      <form class="kart kart-ic yukle-form" id="form" novalidate>
-        <div class="birakma-alani" id="birakma" tabindex="0" role="button"
-             aria-describedby="birakma-ipucu">
-          <div class="birakma-ikon" aria-hidden="true">↑</div>
-          <strong>Görüntüleri sürükleyip bırakın</strong>
-          <small id="birakma-ipucu">ya da seçmek için tıklayın · JPEG, PNG, WebP · en fazla 20 MB</small>
-          <input type="file" id="dosya" accept="image/jpeg,image/png,image/webp" multiple hidden>
+  <div class="ana-alan">
+    <header class="ust-cubuk">
+      <button class="dugme hayalet ikonlu menu-dugmesi" type="button" data-menu-ac
+              aria-label="Menüyü aç" aria-controls="yan-menu" aria-expanded="false"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#menu-4"/></svg></button>
+      <span class="bosluk"></span>
+      <span class="ust-tarih"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#calendar"/></svg><span id="bugun"></span></span>
+    </header>
+
+    <main class="icerik">
+      <div class="sayfa-ust">
+        <div>
+          <h1>Görüntü yükle</h1>
+          <ol class="kirinti" aria-label="Konum"><li><a href="index.html">Yol Hasar</a></li><li>İzleme</li><li aria-current="page">Görüntü yükle</li></ol>
         </div>
-        <ul class="secili-dosyalar" id="secili"></ul>
+      </div>
 
-        <p class="ipucu" id="model-bilgi">Hasarlar, RDD2022 veri setiyle eğitilmiş YOLOv8 modeliyle tespit edilir.</p>
+      <div class="yukle-duzen">
+        <form class="kart" id="form" novalidate>
+          <div class="kart-ust"><h2>Yeni tespit</h2></div>
+          <div class="kart-ic yukle-form">
+            <div class="birakma-alani" id="birakma" tabindex="0" role="button" aria-describedby="birakma-ipucu">
+              <span class="birakma-ikon"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#cloud-upload"/></svg></span>
+              <strong>Fotoğrafları buraya bırakın</strong>
+              <span class="ipucu" id="birakma-ipucu">ya da seçmek için tıklayın · JPEG, PNG, WebP · en fazla 20 MB</span>
+              <input type="file" id="dosya" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            </div>
+            <ul class="dosya-listesi" id="secili" aria-live="polite"></ul>
 
-        <div class="alan">
-          <span class="alan-baslik" id="konum-baslik">Konum</span>
-          <div class="secenekler" role="radiogroup" aria-labelledby="konum-baslik">
-            <label class="secenek"><input type="radio" name="konum" value="exif" checked><span>Fotoğraftan (EXIF)</span></label>
-            <label class="secenek"><input type="radio" name="konum" value="harita"><span>Haritadan seç</span></label>
-            <label class="secenek"><input type="radio" name="konum" value="cihaz"><span>Konumum</span></label>
+            <div class="alan">
+              <span class="alan-baslik" id="konum-baslik">Konum</span>
+              <div class="secmeli" role="radiogroup" aria-labelledby="konum-baslik">
+                <label><input type="radio" name="konum" value="exif" checked><span><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo"/></svg>Fotoğraftan</span></label>
+                <label><input type="radio" name="konum" value="harita"><span><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#map-pin"/></svg>Haritadan seç</span></label>
+                <label><input type="radio" name="konum" value="cihaz"><span><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#compass"/></svg>Konumum</span></label>
+              </div>
+              <p class="ipucu" id="konum-ipucu">Telefon fotoğraflarında GPS bilgisi genellikle bulunur; yoksa rapor konumsuz kaydedilir.</p>
+              <div id="konum-secici" class="alan gizli">
+                <div id="konum-haritasi"></div>
+                <p class="ipucu" id="konum-bilgi">Hasarın olduğu noktaya tıklayın.</p>
+              </div>
+            </div>
+
+            <div id="form-durumu" aria-live="polite"></div>
+            <button class="dugme ana genis" id="gonder" type="submit" disabled><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo-up"/></svg><span>Tespit et</span></button>
           </div>
-          <div id="konum-secici" class="gizli" style="display:flex;flex-direction:column;gap:8px">
-            <div id="konum-haritasi"></div>
-            <p class="ipucu" id="konum-bilgi">Hasarın olduğu noktaya tıklayın.</p>
+        </form>
+
+        <section class="yigin" id="sonuclar" aria-live="polite" aria-label="Sonuçlar">
+          <div class="kart" id="bos-sonuc">
+            <div class="bos">
+              <span class="bos-ikon"><svg class="ikon" aria-hidden="true"><use href="static/img/ikonlar.svg#photo"/></svg></span>
+              <strong>Sonuçlar burada görünecek</strong>
+              <p>Her görüntüdeki hasarlar işaretlenir, türü ve şiddeti listelenir; sonuç haritaya ve öncelik raporuna eklenir.</p>
+            </div>
           </div>
-          <p class="ipucu" id="konum-ipucu">Telefonla çekilen fotoğraflarda GPS bilgisi genellikle bulunur. Yoksa rapor konumsuz kaydedilir.</p>
-        </div>
-
-        <div id="form-durumu" aria-live="polite"></div>
-        <button class="dugme vurgu" id="gonder" type="submit" disabled>Tespit et</button>
-      </form>
-
-      <section class="sonuclar" id="sonuclar" aria-live="polite">
-        <div class="kart bos" id="bos-sonuc">
-          <strong>Sonuçlar burada görünecek</strong>
-          Soldan görüntü seçip “Tespit et”e basın.
-        </div>
-      </section>
-    </div>
-  </main>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
