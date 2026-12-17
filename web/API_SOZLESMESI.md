@@ -12,7 +12,7 @@ paneli geliştirmek ve denemek için onu kullanın.
 - Panel, statik dosyalarla **aynı kökten** sunulmayı bekler (`/` → `web/index.html`).
   Farklı bir adres kullanılacaksa sayfalarda `window.YOLHASAR_API = "http://..."`
   tanımlanabilir; bu durumda backend CORS izni vermelidir.
-- Hata durumunda uygun HTTP kodu (400, 404, 413, 415, 500) ve şu gövde döner:
+- Hata durumunda uygun HTTP kodu (400, 404, 413, 415, 500, 503) ve şu gövde döner:
 
 ```json
 { "hata": "Kullanıcıya gösterilebilecek Türkçe açıklama" }
@@ -48,7 +48,7 @@ paneli geliştirmek ve denemek için onu kullanın.
 | Alan | Not |
 |---|---|
 | `konum` | GPS yoksa `null` |
-| `yontem` | `"yolo"` veya `"klasik"`; bilinmiyorsa `null` |
+| `yontem` | Tespit yöntemi; şu an her zaman `"yolo"` |
 | `tur_sayilari` | Yalnızca görülen türler; tespit yoksa `{}` |
 | `en_yuksek_siddet`, `en_yuksek_puan` | Tespit yoksa `null` |
 
@@ -104,11 +104,14 @@ Birbirine yakın (varsayılan 25 m) raporlar tek satırda birleştirilir.
 Panel açılışta çağırır; hangi tespit yöntemlerinin kullanılabildiğini öğrenir.
 
 ```json
-{ "durum": "ok", "yontemler": ["klasik", "yolo"], "surum": "0.1.0" }
+{ "durum": "ok", "yontemler": ["yolo"], "surum": "0.1.0" }
 ```
 
-YOLO modeli veya `ultralytics` kurulu değilse `yontemler` içinde `"yolo"` olmaz;
-panel o seçeneği devre dışı bırakır.
+YOLO modeli veya `ultralytics` kurulu değilse `yontemler` boş liste olur; panel
+yüklemeyi kapatıp uyarı gösterir.
+
+> Klasik görüntü işleme yöntemi panelde kullanılmaz (bkz.
+> `yapay_zeka/OKU_BENI.md` → karşılaştırma); yalnızca YOLOv8 sonuçları gösterilir.
 
 ### `GET /api/raporlar`
 
@@ -138,10 +141,10 @@ Raporu, tespitlerini ve görüntü dosyasını siler. Başarılıysa `204`, yoks
 | Alan | Zorunlu | Açıklama |
 |---|---|---|
 | `dosya` | evet | JPEG/PNG/WebP görüntü, en fazla 20 MB |
-| `yontem` | hayır | `yolo` (varsayılan) veya `klasik` |
 | `enlem`, `boylam` | hayır | İkisi birlikte verilirse EXIF GPS yerine bu konum kullanılır |
 
-Görüntü işlenir, sonuç veritabanına kaydedilir ve `201` ile `RaporDetay` döner.
+Görüntü YOLOv8 ile işlenir, sonuç veritabanına kaydedilir ve `201` ile `RaporDetay`
+döner. Model yüklü değilse `503`.
 EXIF GPS de elle konum da yoksa `konum: null` olur.
 
 ### `GET /api/oncelik`

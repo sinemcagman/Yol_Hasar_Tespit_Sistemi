@@ -12,6 +12,7 @@ const durum = {
   dosyalar: [], // { dosya, onizleme, durum: "bekliyor"|"isleniyor"|"tamam"|"hata", mesaj }
   konum: null, // { enlem, boylam } — harita veya cihaz modunda
   calisiyor: false,
+  modelHazir: true,
 };
 let konumHaritasi = null;
 let konumIsareti = null;
@@ -47,7 +48,8 @@ function dosyalariCiz() {
         ${durum.calisiyor ? "" : html`<button class="dugme kucuk" type="button" data-kaldir="${i}" aria-label="${d.dosya.name} dosyasını kaldır">✕</button>`}
       </li>`)
     .join("");
-  $("#gonder").disabled = durum.calisiyor || !durum.dosyalar.some((d) => d.durum === "bekliyor");
+  $("#gonder").disabled =
+    durum.calisiyor || !durum.modelHazir || !durum.dosyalar.some((d) => d.durum === "bekliyor");
   const bekleyen = durum.dosyalar.filter((d) => d.durum === "bekliyor").length;
   $("#gonder").textContent = durum.calisiyor
     ? "İşleniyor…"
@@ -78,20 +80,15 @@ function dosyaOlaylari() {
 
 // --- Yöntem ve konum ---------------------------------------------------------------
 
-async function yontemleriAyarla() {
+async function modeliKontrolEt() {
   try {
     const { yontemler } = await baglantiyiKontrolEt();
-    for (const girdi of $$('input[name="yontem"]')) {
-      girdi.disabled = !yontemler.includes(girdi.value);
+    durum.modelHazir = yontemler.includes("yolo");
+    if (!durum.modelHazir) {
+      $("#form-durumu").innerHTML =
+        '<div class="bildirim hata">Tespit modeli sunucuda yüklü değil; görüntü işlenemez. Kurulum: <code>pip install -e .[ml]</code></div>';
     }
-    const secili = $('input[name="yontem"]:checked');
-    if (secili.disabled) {
-      $(`input[name="yontem"][value="${yontemler[0]}"]`).checked = true;
-    }
-    if (!yontemler.includes("yolo")) {
-      $("#yontem-ipucu").textContent =
-        "YOLO modeli bu sunucuda yüklü değil; şimdilik klasik görüntü işleme kullanılacak.";
-    }
+    dosyalariCiz();
   } catch {
     $("#form-durumu").innerHTML =
       '<div class="bildirim hata">Sunucuya ulaşılamadı. Backend çalışıyor mu?</div>';
@@ -182,14 +179,12 @@ async function gonder(e) {
   }
   $("#form-durumu").innerHTML = "";
   durum.calisiyor = true;
-  const yontem = $('input[name="yontem"]:checked').value;
   let basarili = 0;
   for (const oge of durum.dosyalar.filter((d) => d.durum === "bekliyor")) {
     oge.durum = "isleniyor";
     dosyalariCiz();
     const form = new FormData();
     form.append("dosya", oge.dosya, oge.dosya.name);
-    form.append("yontem", yontem);
     if (mod !== "exif" && durum.konum) {
       form.append("enlem", durum.konum.enlem.toFixed(6));
       form.append("boylam", durum.konum.boylam.toFixed(6));
@@ -218,7 +213,7 @@ async function gonder(e) {
 function baslat() {
   dosyaOlaylari();
   dosyalariCiz();
-  yontemleriAyarla();
+  modeliKontrolEt();
   $$('input[name="konum"]').forEach((g) => g.addEventListener("change", () => konumModu(g.value)));
   $("#form").addEventListener("submit", gonder);
 }

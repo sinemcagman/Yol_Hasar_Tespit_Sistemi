@@ -18,20 +18,19 @@ python web/gelistirme_sunucusu.py        # http://127.0.0.1:8000
 | Seçenek | Açıklama |
 |---|---|
 | `--port 8080` | Farklı port |
-| `--sifirla` | Veritabanını silip örnek verilerle (Ankara'da 14 rapor) yeniden başlar |
-| `--ornek-yok` | Boş veritabanıyla başlar |
+| `--sifirla` | Tüm kayıtları ve yüklenen görüntüleri silip boş başlar |
 
 Geliştirme sunucusu yalnızca standart kütüphaneyi kullanır. Verileri projenin kendi
 SQLite katmanında (`yolhasar.storage`) `web/.gelistirme/` altında tutar. Yüklenen
-görüntülerde gerçek tespit çalıştırır: klasik yöntem her zaman, YOLO ise
-`yolhasar.ml` modülü ve `ultralytics` kuruluysa.
+görüntülerde eğitilmiş YOLOv8 modeliyle tespit yapar; bunun için `ultralytics`
+kurulu olmalıdır (`pip install -e .[ml]`, GPU için önce CUDA'lı PyTorch).
 
 ## Sayfalar
 
 | Sayfa | İçerik |
 |---|---|
 | `index.html` | Hasar haritası: şiddete göre renklenen işaretler, tür/şiddet filtreleri, arama, puana veya tarihe göre liste |
-| `yukle.html` | Sürükle-bırak çoklu yükleme, yöntem seçimi (YOLO/klasik), konum: EXIF, haritadan seçim veya cihaz konumu |
+| `yukle.html` | Sürükle-bırak çoklu yükleme, konum: EXIF, haritadan seçim veya cihaz konumu |
 | `rapor.html?id=N` | İşaretli görüntü (kutular `<canvas>` üzerine çizilir; satırın üzerine gelince kutu vurgulanır), tespit tablosu, mini harita, silme |
 | `oncelik.html` | Onarım öncelik listesi: konuma göre birleştirme, öncelik filtresi, CSV indirme, yazdırarak PDF (A4 yatay) |
 
