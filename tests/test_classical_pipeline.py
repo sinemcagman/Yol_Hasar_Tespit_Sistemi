@@ -4,8 +4,8 @@ import cv2
 import numpy as np
 import pytest
 
+from yolhasar.classical.pipeline import dosyadan_tespit, klasik_tespit
 from yolhasar.models import Rapor
-from yolhasar.classical.pipeline import klasik_tespit, dosyadan_tespit
 
 
 def test_bos_goruntu_hata_verir():
@@ -59,3 +59,19 @@ def test_dosyadan_tespit_cikti_olusturur(tmp_path):
     assert goruntu_cikti.exists()
     assert rapor_cikti.exists()
     assert rapor.goruntu == str(girdi)
+
+def test_klasik_pipeline_yontem_bilgisi():
+    goruntu = np.zeros((200, 300, 3), dtype=np.uint8)
+
+    rapor, _ = klasik_tespit(goruntu)
+
+    assert rapor.yontem == "klasik"
+    assert rapor.model is None
+
+
+def test_klasik_pipeline_tespit_listesi_olusturur():
+    goruntu = np.zeros((200, 300, 3), dtype=np.uint8)
+
+    rapor, _ = klasik_tespit(goruntu)
+
+    assert isinstance(rapor.tespitler, list)

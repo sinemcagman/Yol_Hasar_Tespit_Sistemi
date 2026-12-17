@@ -8,23 +8,19 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from yolhasar.gps import gps_oku
-
-from yolhasar.classical.edges import canny_kenar
-from yolhasar.classical.thresholding import uyarlamali_esikleme
-from yolhasar.classical.morphology import morfolojik_acma, morfolojik_kapama
-from yolhasar.classical.contours import konturlari_bul
 from yolhasar.classical.classification import hasar_siniflandir
+from yolhasar.classical.contours import konturlari_bul
+from yolhasar.classical.edges import canny_kenar
+from yolhasar.classical.morphology import morfolojik_acma, morfolojik_kapama
+from yolhasar.classical.thresholding import uyarlamali_esikleme
+from yolhasar.gps import gps_oku
+from yolhasar.models import Kutu, Rapor
+from yolhasar.preprocessing import kaydet, on_isle, yukle
 
-from yolhasar.models import (
-    Kutu,
-    Rapor,
-    Tespit,
-    Siddet,
-    siddet_puani,
-)
+KLASIK_GUVEN = 0.5
+"""temsili güven skoru """
 
-from yolhasar.preprocessing import yukle, kaydet, on_isle
+
 def klasik_tespit(
     goruntu: np.ndarray,
     min_alan: float = 20.0,
@@ -58,10 +54,13 @@ def klasik_tespit(
     # Konturların bulunması
     konturlar = konturlari_bul(temizlenmis, min_alan)
 
-    tespitler = []
+    rapor = Rapor(
+        goruntu="",
+        genislik=genislik,
+        yukseklik=yukseklik,
+        yontem="klasik",
+    )
     isaretlenmis = goruntu.copy()
-
-    resim_alani = float(genislik * yukseklik)
 
     for kontur in konturlar:
         try:
@@ -84,25 +83,10 @@ def klasik_tespit(
             yukseklik=float(h),
         )
 
-        guven = 0.5
-
-        puan = siddet_puani(
+        tespit = Rapor.ekle(
             tur=tur,
             kutu=kutu,
-            guven=guven,
-            resim_alani=resim_alani,
-        )
-
-        siddet = Siddet.puandan(puan)
-
-        tespitler.append(
-            Tespit(
-                tur=tur,
-                kutu=kutu,
-                guven=guven,
-                puan=puan,
-                siddet=siddet,
-            )
+            guven=KLASIK_GUVEN
         )
 
         cv2.rectangle(
@@ -115,7 +99,7 @@ def klasik_tespit(
 
         cv2.putText(
             isaretlenmis,
-            f"{tur.value} - {siddet.value}",
+            f"{tur.value} - {tespit.siddet.value}",
             (int(x), max(20, int(y) - 8)),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.5,
@@ -123,12 +107,6 @@ def klasik_tespit(
             2,
         )
 
-    rapor = Rapor(
-        goruntu="",
-        genislik=genislik,
-        yukseklik=yukseklik,
-        tespitler=tespitler,
-    )
 
     return rapor, isaretlenmis
 
@@ -164,4 +142,4 @@ def dosyadan_tespit(
         encoding="utf-8",
     )
 
-    return rapor 
+    return rapor

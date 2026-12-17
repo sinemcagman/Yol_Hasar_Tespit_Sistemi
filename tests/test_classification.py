@@ -2,8 +2,8 @@ import cv2
 import numpy as np
 import pytest
 
-from yolhasar.models import HasarTuru
 from yolhasar.classical.classification import hasar_siniflandir
+from yolhasar.models import HasarTuru
 
 
 def test_yatay_catlak_siniflandirmasi():

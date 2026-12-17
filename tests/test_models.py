@@ -113,3 +113,69 @@ def test_siralama_ve_sayim():
     r.puana_gore_sirala()
     assert r.tespitler[0].tur is HasarTuru.CUKUR
     assert r.tur_sayilari() == {"D00": 1, "D40": 1}
+
+
+def test_rapor_varsayilan_yontem():
+    r = Rapor("ornek.jpg", 640, 480)
+
+    assert r.yontem == "klasik"
+    assert r.model is None
+
+
+def test_rapor_yolo_model_bilgileri():
+    r = Rapor(
+        "ornek.jpg",
+        640,
+        480,
+        yontem="yolo",
+        model="best.pt",
+    )
+
+    assert r.yontem == "yolo"
+    assert r.model == "best.pt"
+
+
+def test_rapor_json_yeni_alanlari_icerir():
+    r = Rapor(
+        "ornek.jpg",
+        640,
+        480,
+        yontem="yolo",
+        model="best.pt",
+    )
+
+    d = r.sozluk()
+
+    assert d["yontem"] == "yolo"
+    assert d["model"] == "best.pt"
+
+
+def test_rapor_json_yeni_alanlarla_gidis_donus():
+    r = Rapor(
+        "ornek.jpg",
+        640,
+        480,
+        yontem="yolo",
+        model="best.pt",
+    )
+
+    geri = Rapor.jsondan(r.json())
+
+    assert geri == r
+
+
+def test_rapor_eski_json_uyumlulugu():
+    eski_json = """
+    {
+        "goruntu": "eski.jpg",
+        "genislik": 640,
+        "yukseklik": 480,
+        "tespitler": []
+    }
+    """
+
+    r = Rapor.jsondan(eski_json)
+
+    assert r.goruntu == "eski.jpg"
+    assert r.yontem == "klasik"
+    assert r.model is None
