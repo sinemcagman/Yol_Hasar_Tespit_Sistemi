@@ -1,5 +1,7 @@
 import sqlite3
 
+import pytest
+
 from yolhasar.models import HasarTuru, Kutu, Rapor, Siddet
 from yolhasar.storage.database import (
     baglanti_olustur,
@@ -262,5 +264,45 @@ def test_hasarlari_yonteme_gore_filtreler(tmp_path):
 
     assert len(sonuc) == 1
     assert sonuc[0]["goruntu"] == "yolo.jpg"
+
+    baglanti.close()
+
+
+def test_hasar_listesi_gecersiz_filtreleri_reddeder(tmp_path):
+    baglanti = baglanti_olustur(tmp_path / "test.db")
+    tablolari_olustur(baglanti)
+
+    with pytest.raises(ValueError):
+        hasarlari_listele(baglanti, yontem="klasik")
+    with pytest.raises(ValueError):
+        hasarlari_listele(baglanti, min_siddet="cok")
+
+    baglanti.close()
+
+
+def test_hasarlari_siddete_gore_filtreler(tmp_path):
+    baglanti = baglanti_olustur(tmp_path / "test.db")
+    tablolari_olustur(baglanti)
+    rapor = Rapor("yol.jpg", 640, 480)
+    rapor.ekle(HasarTuru.CUKUR, Kutu(0, 0, 400, 300), 0.95)
+    rapor.ekle(HasarTuru.BOYUNA_CATLAK, Kutu(0, 0, 10, 10), 0.30)
+    rapor_kaydet(baglanti, rapor)
+
+    hepsi = hasarlari_listele(baglanti)
+    agirlar = hasarlari_listele(baglanti, min_siddet="yuksek")
+
+    assert len(hepsi) == 2
+    assert [s["tur"] for s in agirlar] == ["D40"]
+    assert hepsi[0]["puan"] >= hepsi[1]["puan"]
+
+    baglanti.close()
+
+
+def test_yeni_tabloda_varsayilan_yontem_yolo(tmp_path):
+    baglanti = baglanti_olustur(tmp_path / "test.db")
+    tablolari_olustur(baglanti)
+    baglanti.execute("INSERT INTO raporlar (goruntu, genislik, yukseklik) VALUES ('a.jpg', 1, 1)")
+
+    assert baglanti.execute("SELECT yontem FROM raporlar").fetchone()["yontem"] == "yolo"
 
     baglanti.close()

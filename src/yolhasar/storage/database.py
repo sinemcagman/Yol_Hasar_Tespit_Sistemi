@@ -45,7 +45,7 @@ def tablolari_olustur(baglanti: sqlite3.Connection) -> None:
             enlem REAL,
             boylam REAL,
             olusturma_tarihi TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            yontem TEXT NOT NULL DEFAULT 'klasik',
+            yontem TEXT NOT NULL DEFAULT 'yolo',
             model TEXT
         )
     """)
@@ -69,13 +69,13 @@ def tablolari_olustur(baglanti: sqlite3.Connection) -> None:
         )
     """)
 
-    sutunlar ={
+    sutunlar = {
         satir["name"]
         for satir in baglanti.execute("PRAGMA table_info(raporlar)").fetchall()
     }
 
     if "yontem" not in sutunlar:
-        baglanti.execute("ALTER TABLE raporlar ADD COLUMN yontem TEXT NOT NULL DEFAULT 'klasik'")
+        baglanti.execute("ALTER TABLE raporlar ADD COLUMN yontem TEXT NOT NULL DEFAULT 'yolo'")
 
     if "model" not in sutunlar:
         baglanti.execute("ALTER TABLE raporlar ADD COLUMN model TEXT")
@@ -158,7 +158,7 @@ def rapor_getir(baglanti: sqlite3.Connection, rapor_id: int):
         return None
 
     tespitler = baglanti.execute(
-        "SELECT * FROM tespitler WHERE rapor_id = ?",
+        "SELECT * FROM tespitler WHERE rapor_id = ? ORDER BY puan DESC, id",
         (rapor_id,),
     ).fetchall()
 
@@ -251,7 +251,7 @@ def hasarlari_listele(
         parametreler.append(siralar[min_siddet])
 
     if yontem is not None:
-        if yontem not in ("yolo", "klasik"):
+        if yontem != "yolo":
             raise ValueError("Geçersiz tespit yöntemi.")
 
         sorgu += " AND r.yontem = ?"

@@ -1,120 +1,81 @@
+"""Tespit hattı (yolhasar.hat) testleri. Sahte YOLO modeli kullanılır."""
+
+import json
+
 import numpy as np
 import pytest
+from test_ml import AYDINLIK, tespitci
 
 from yolhasar import hat
-from yolhasar.models import Rapor
+from yolhasar.models import HasarTuru, Rapor
+from yolhasar.preprocessing import kaydet
 
 
-def test_yolo_tespit_ortak_rapor_dondurur(monkeypatch):
-    goruntu = np.zeros((100, 100, 3), dtype=np.uint8)
+def test_yolo_tespit_yontem_ve_modeli_isaretler():
+    t = tespitci([(10, 60, 200, 160, 0.9, 3)])
 
-    beklenen_rapor = Rapor(
-        goruntu="test.jpg",
-        genislik=100,
-        yukseklik=100,
-    )
+    rapor, isaretlenmis = hat.yolo_tespit(AYDINLIK, "yol.jpg", tespitci=t)
 
-    class SahteYoloTespitci:
-        def __init__(self, model_dosyasi=None, guven_esigi=0.25):
-            self.model_adi = "fake.pt"
-
-        def tespit(self, goruntu, goruntu_adi):
-            return beklenen_rapor
-
-    def sahte_isaretle(goruntu, rapor):
-        return goruntu.copy()
-
-    monkeypatch.setattr(
-        "yolhasar.ml.cikarim.YoloTespitci",
-        SahteYoloTespitci,
-    )
-    monkeypatch.setattr(
-        "yolhasar.ml.cizim.isaretle",
-        sahte_isaretle,
-    )
-
-    rapor, isaretlenmis = hat.yolo_tespit(goruntu)
-
-    assert rapor.yontem == "yolo"
-    assert rapor.model == "fake.pt"
     assert isinstance(rapor, Rapor)
-    assert isaretlenmis.shape == goruntu.shape
+    assert (rapor.yontem, rapor.model) == ("yolo", t.model_adi)
+    assert [d.tur for d in rapor.tespitler] == [HasarTuru.CUKUR]
+    assert isaretlenmis.shape == AYDINLIK.shape
+    assert not np.array_equal(isaretlenmis, AYDINLIK)
 
 
-def test_gecersiz_yontem_hata_verir():
-    with pytest.raises(ValueError):
-        hat.dosyadan_tespit("test.jpg", yontem="gecersiz")
+def test_tespitci_verilmezse_ayarlarla_olusturulur(monkeypatch):
+    alinan = {}
 
-def test_dosyadan_klasik_tespit(monkeypatch, tmp_path):
-    goruntu_yolu = tmp_path / "test.jpg"
-    goruntu_yolu.touch()
+    def sahte_olustur(model_yolu, guven_esigi, tta):
+        alinan.update(model_yolu=model_yolu, guven_esigi=guven_esigi, tta=tta)
+        return tespitci([])
 
-    beklenen_rapor = Rapor(
-        goruntu=str(goruntu_yolu),
-        genislik=100,
-        yukseklik=100,
-        yontem="klasik",
-    )
+    monkeypatch.setattr(hat, "tespitci_olustur", sahte_olustur)
 
-    goruntu = np.zeros((100, 100, 3), dtype=np.uint8)
+    hat.yolo_tespit(AYDINLIK, model_yolu="best.pt", guven_esigi=0.5, tta=False)
 
-    monkeypatch.setattr(hat, "yukle", lambda yol: goruntu)
-    monkeypatch.setattr(
-        hat,
-        "klasik_tespit",
-        lambda goruntu, min_alan: (beklenen_rapor, goruntu),
-    )
-    monkeypatch.setattr(hat, "gps_oku", lambda yol: None)
+    assert alinan == {"model_yolu": "best.pt", "guven_esigi": 0.5, "tta": False}
 
-    rapor = hat.dosyadan_tespit(
-        goruntu_yolu,
-        yontem="klasik",
-    )
 
-    assert rapor.yontem == "klasik"
-    assert rapor.goruntu == str(goruntu_yolu)
-    assert rapor.konum is None
+def test_ultralytics_yoksa_anlasilir_hata(monkeypatch):
+    import yolhasar.ml.cikarim as cikarim
 
-def test_dosyadan_tespit_sonuclari_kaydeder(monkeypatch, tmp_path):
-    goruntu_yolu = tmp_path / "test.jpg"
-    goruntu_yolu.touch()
+    class Eksik:
+        def __init__(self, **_):
+            raise ModuleNotFoundError("No module named 'ultralytics'", name="ultralytics")
 
-    goruntu_cikti = tmp_path / "sonuc" / "isaretli.jpg"
+    monkeypatch.setattr(cikarim, "YoloTespitci", Eksik)
+
+    with pytest.raises(RuntimeError, match="ultralytics"):
+        hat.tespitci_olustur()
+
+
+def test_dosyadan_tespit_sonuclari_kaydeder(tmp_path):
+    girdi = tmp_path / "yol görüntüsü.jpg"
+    kaydet(AYDINLIK, girdi)
+    goruntu_cikti = tmp_path / "sonuc" / "isaretli.png"
     rapor_cikti = tmp_path / "sonuc" / "rapor.json"
 
-    goruntu = np.zeros((100, 100, 3), dtype=np.uint8)
-
-    beklenen_rapor = Rapor(
-        goruntu=str(goruntu_yolu),
-        genislik=100,
-        yukseklik=100,
-        yontem="klasik",
-    )
-
-    kaydedilen_goruntu = {}
-
-    monkeypatch.setattr(hat, "yukle", lambda yol: goruntu)
-    monkeypatch.setattr(
-        hat,
-        "klasik_tespit",
-        lambda goruntu, min_alan: (beklenen_rapor, goruntu),
-    )
-    monkeypatch.setattr(hat, "gps_oku", lambda yol: None)
-
-    def sahte_kaydet(goruntu, yol):
-        kaydedilen_goruntu["yol"] = yol
-        kaydedilen_goruntu["goruntu"] = goruntu
-
-    monkeypatch.setattr(hat, "kaydet", sahte_kaydet)
-
-    hat.dosyadan_tespit(
-        goruntu_yolu,
-        yontem="klasik",
+    rapor = hat.dosyadan_tespit(
+        girdi,
         goruntu_cikti=goruntu_cikti,
         rapor_cikti=rapor_cikti,
+        tespitci=tespitci([(10, 60, 200, 160, 0.9, 3)]),
     )
 
-    assert rapor_cikti.exists()
-    assert rapor_cikti.read_text(encoding="utf-8")
-    assert kaydedilen_goruntu["yol"] == goruntu_cikti
-    assert kaydedilen_goruntu["goruntu"].shape == goruntu.shape
+    assert goruntu_cikti.exists()
+    kayitli = json.loads(rapor_cikti.read_text(encoding="utf-8"))
+    assert kayitli["tespitler"][0]["tur"] == "D40"
+    assert kayitli["yontem"] == "yolo"
+    assert rapor.goruntu == str(girdi)
+    assert rapor.konum is None
+
+
+def test_dosyadan_tespit_cikti_istenmezse_dosya_yazmaz(tmp_path):
+    girdi = tmp_path / "yol.jpg"
+    kaydet(AYDINLIK, girdi)
+
+    rapor = hat.dosyadan_tespit(girdi, tespitci=tespitci([]))
+
+    assert rapor.tespitler == []
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["yol.jpg"]

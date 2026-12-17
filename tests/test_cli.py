@@ -1,24 +1,31 @@
 """Komut satırı arayüzü testleri."""
 
+import pytest
+
 from yolhasar.cli import argumanlari_olustur
 
 
 def test_cli_varsayilan_degerler():
     args = argumanlari_olustur().parse_args(["yol.jpg"])
 
-    assert args.yontem == "klasik"
     assert args.guven == 0.30
+    assert args.tta_yok is False
     assert args.model is None
     assert args.kaydet is False
 
 
-def test_cli_yontem_secenegi():
+def test_cli_guven_ve_tta_secenekleri():
     args = argumanlari_olustur().parse_args(
-        ["yol.jpg", "--yontem", "yolo", "--guven", "0.4"]
+        ["yol.jpg", "--guven", "0.4", "--tta-yok"]
     )
 
-    assert args.yontem == "yolo"
     assert args.guven == 0.4
+    assert args.tta_yok is True
+
+
+def test_cli_klasik_yontem_artik_yok():
+    with pytest.raises(SystemExit):
+        argumanlari_olustur().parse_args(["yol.jpg", "--yontem", "klasik"])
 
 
 def test_cli_model_secenegi():

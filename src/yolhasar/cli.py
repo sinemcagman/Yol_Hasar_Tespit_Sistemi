@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sqlite3
 
-from yolhasar.hat import dosyadan_tespit
+from yolhasar.hat import VARSAYILAN_GUVEN, dosyadan_tespit
 from yolhasar.storage.database import (
     baglanti_olustur,
     rapor_kaydet,
@@ -17,7 +17,7 @@ def argumanlari_olustur() -> argparse.ArgumentParser:
     """Komut satırı argümanlarını tanımlar."""
 
     parser = argparse.ArgumentParser(
-        description="Yol hasarı tespit sistemi."
+        description="Yol hasarı tespit sistemi (YOLOv8)."
     )
 
     parser.add_argument("girdi", help="İşlenecek görüntünün dosya yolu.")
@@ -35,13 +35,6 @@ def argumanlari_olustur() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
-        "--yontem",
-        choices=["klasik", "yolo"],
-        default="klasik",
-        help="Tespit yöntemi.",
-    )
-
-    parser.add_argument(
         "--model",
         default=None,
         help="YOLO model dosyasının yolu.",
@@ -50,7 +43,7 @@ def argumanlari_olustur() -> argparse.ArgumentParser:
     parser.add_argument(
         "--guven",
         type=float,
-        default=0.30,
+        default=VARSAYILAN_GUVEN,
         help="YOLO için en düşük güven skoru (0-1).",
     )
 
@@ -58,13 +51,6 @@ def argumanlari_olustur() -> argparse.ArgumentParser:
         "--tta-yok",
         action="store_true",
         help="YOLO'da test anı artırmayı kapat (daha hızlı; görülmemiş yollarda daha az hassas).",
-    )
-
-    parser.add_argument(
-        "--min-alan",
-        type=float,
-        default=20.0,
-        help="Klasik yöntemde minimum kontur alanı.",
     )
 
     parser.add_argument(
@@ -85,12 +71,11 @@ def main() -> None:
     try:
         rapor = dosyadan_tespit(
             girdi=args.girdi,
-            yontem=args.yontem,
             goruntu_cikti=args.goruntu_cikti,
             rapor_cikti=args.rapor_cikti,
             model_yolu=args.model,
             guven_esigi=args.guven,
-            min_alan=args.min_alan,
+            tta=not args.tta_yok,
         )
 
         if args.kaydet:
@@ -112,7 +97,8 @@ def main() -> None:
     if rapor.model:
         print(f"Model: {rapor.model}")
 
-    print(f"En yüksek şiddet: {rapor.en_yuksek_siddet()}")
+    siddet = rapor.en_yuksek_siddet()
+    print(f"En yüksek şiddet: {siddet.value if siddet else 'hasar yok'}")
     print(f"Hasar türlerine göre sayılar: {rapor.tur_sayilari()}")
     print(f"İşaretlenmiş görüntü: {args.goruntu_cikti}")
     print(f"JSON raporu: {args.rapor_cikti}")

@@ -1,4 +1,4 @@
-"""Tespit kutularını Türkçe etiketlerle görüntüye çizme ve dosyadan YOLO tespiti."""
+"""Tespit kutularını Türkçe etiketlerle görüntüye çizme."""
 
 from __future__ import annotations
 
@@ -8,16 +8,14 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from yolhasar.gps import gps_oku
 from yolhasar.models import HasarTuru, Rapor
-from yolhasar.preprocessing import kaydet, yukle
 
-# RGB; web panelindeki renklerle aynı.
+# RGB; web panelindeki renklerle aynı (web/static/js/ortak.js → TURLER).
 TUR_RENKLERI = {
-    HasarTuru.BOYUNA_CATLAK: (30, 136, 216),
-    HasarTuru.ENINE_CATLAK: (211, 156, 0),
-    HasarTuru.TIMSAH_SIRTI: (178, 58, 166),
-    HasarTuru.CUKUR: (221, 47, 47),
+    HasarTuru.BOYUNA_CATLAK: (49, 102, 224),
+    HasarTuru.ENINE_CATLAK: (14, 159, 174),
+    HasarTuru.TIMSAH_SIRTI: (137, 87, 229),
+    HasarTuru.CUKUR: (214, 51, 108),
 }
 SIDDET_ADLARI = {"dusuk": "düşük", "orta": "orta", "yuksek": "yüksek", "kritik": "kritik"}
 _FONT_ADAYLARI = [
@@ -55,30 +53,3 @@ def isaretle(goruntu: np.ndarray, rapor: Rapor) -> np.ndarray:
         ciz.rectangle([k.x, y, k.x + sag - sol + 8, y + yuk], fill=renk)
         ciz.text((k.x + 4, y + 3 - ust), yazi, font=font, fill=(255, 255, 255))
     return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
-
-
-def dosyadan_yolo_tespit(
-    girdi_yolu: str | Path,
-    goruntu_cikti_yolu: str | Path,
-    rapor_cikti_yolu: str | Path,
-    tespitci=None,
-) -> Rapor:
-    """Görüntüyü okur, YOLO ile tespit eder; işaretli görüntüyü ve JSON raporu kaydeder.
-
-    ``yolhasar.classical.pipeline.dosyadan_tespit`` ile aynı arayüz ve çıktılar.
-    """
-    from yolhasar.ml.cikarim import YoloTespitci
-
-    girdi_yolu = Path(girdi_yolu)
-    tespitci = tespitci or YoloTespitci()
-    goruntu = yukle(girdi_yolu)
-    rapor = tespitci.tespit(goruntu, str(girdi_yolu))
-    rapor.konum = gps_oku(girdi_yolu)
-
-    goruntu_cikti_yolu = Path(goruntu_cikti_yolu)
-    rapor_cikti_yolu = Path(rapor_cikti_yolu)
-    goruntu_cikti_yolu.parent.mkdir(parents=True, exist_ok=True)
-    rapor_cikti_yolu.parent.mkdir(parents=True, exist_ok=True)
-    kaydet(isaretle(goruntu, rapor), goruntu_cikti_yolu)
-    rapor_cikti_yolu.write_text(rapor.json(), encoding="utf-8")
-    return rapor

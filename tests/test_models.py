@@ -118,7 +118,7 @@ def test_siralama_ve_sayim():
 def test_rapor_varsayilan_yontem():
     r = Rapor("ornek.jpg", 640, 480)
 
-    assert r.yontem == "klasik"
+    assert r.yontem == "yolo"
     assert r.model is None
 
 
@@ -177,5 +177,5 @@ def test_rapor_eski_json_uyumlulugu():
     r = Rapor.jsondan(eski_json)
 
     assert r.goruntu == "eski.jpg"
-    assert r.yontem == "klasik"
+    assert r.yontem == "yolo"
     assert r.model is None

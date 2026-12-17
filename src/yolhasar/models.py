@@ -214,7 +214,7 @@ class Rapor:
     yukseklik: int
     konum: Konum | None = None
     tespitler: list[Tespit] = field(default_factory=list)
-    yontem: str = "klasik"
+    yontem: str = "yolo"
     model: str | None = None
 
     @property
@@ -269,6 +269,6 @@ class Rapor:
             yukseklik=d["yukseklik"],
             konum=konum,
             tespitler=tespitler,
-            yontem=d.get("yontem", "klasik"),
+            yontem=d.get("yontem", "yolo"),
             model=d.get("model"),
         )
