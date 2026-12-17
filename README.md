@@ -30,6 +30,7 @@ ruff check .      # kod stili / statik analiz
 - [x] Veri modelleri (`yolhasar.models`)
 - [x] Görüntü ön işleme (`yolhasar.preprocessing`)
 - [x] Web paneli: hasar haritası, görüntü yükleme, rapor detayı (`web/`)
+- [x] Onarım öncelik raporu: konuma göre birleştirme, CSV ve PDF (`yolhasar.oncelik`)
 
 Ön işleme adımlarını bir görüntü üzerinde görmek için:
 

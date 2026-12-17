@@ -72,6 +72,31 @@ paneli geliştirmek ve denemek için onu kullanın.
 }
 ```
 
+### OncelikSatiri
+
+Onarım öncelik listesindeki bir satır (`yolhasar.oncelik.OncelikSatiri.sozluk()`).
+Birbirine yakın (varsayılan 25 m) raporlar tek satırda birleştirilir.
+
+```json
+{
+  "sira": 1,
+  "rapor_idleri": [12, 15],
+  "konum": { "enlem": 39.9208, "boylam": 32.8541 },
+  "rapor_sayisi": 2,
+  "tespit_sayisi": 4,
+  "baskin_tur": "D40",
+  "tur_sayilari": { "D40": 2, "D00": 2 },
+  "en_yuksek_puan": 82.5,
+  "en_yuksek_siddet": "kritik",
+  "oncelik_puani": 90.75,
+  "oncelik": "acil",
+  "onerilen_sure": "24 saat",
+  "son_tarih": "2026-12-17T14:05:00"
+}
+```
+
+`oncelik`: `acil` (≥ 75), `yuksek` (≥ 50), `orta` (≥ 25), `dusuk`.
+
 ## Uç noktalar
 
 ### `GET /api/saglik`
@@ -118,3 +143,23 @@ Raporu, tespitlerini ve görüntü dosyasını siler. Başarılıysa `204`, yoks
 
 Görüntü işlenir, sonuç veritabanına kaydedilir ve `201` ile `RaporDetay` döner.
 EXIF GPS de elle konum da yoksa `konum: null` olur.
+
+### `GET /api/oncelik`
+
+```json
+{
+  "olusturma_tarihi": "2026-12-17T14:10:00",
+  "birlestirme_m": 25,
+  "satirlar": [ OncelikSatiri, ... ]
+}
+```
+
+Sorgu parametresi `birlestirme_m` (0–500, varsayılan 25) ile birleştirme mesafesi
+değiştirilebilir; `0` birleştirmeyi kapatır.
+
+### `GET /api/oncelik.csv`
+
+Aynı listenin CSV hâli (`yolhasar.oncelik.csv_metni`): UTF-8 BOM, `;` ayraç, Excel'de
+Türkçe karakterler doğru açılır. Yanıtta
+`Content-Disposition: attachment; filename="onarim_oncelik_YYYYMMDD.csv"` olmalı.
+`birlestirme_m` parametresini aynı şekilde kabul eder.

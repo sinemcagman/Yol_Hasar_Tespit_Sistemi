@@ -1,6 +1,7 @@
 # Web Paneli
 
-Tespit edilen yol hasarlarını harita üzerinde izlemek ve yeni görüntü yüklemek için tarayıcı arayüzü. Sade HTML + CSS + JavaScript
+Tespit edilen yol hasarlarını harita üzerinde izlemek, yeni görüntü yüklemek ve onarım
+önceliklerini raporlamak için tarayıcı arayüzü. Sade HTML + CSS + JavaScript
 (ES modülleri); derleme adımı yok. Harita için [Leaflet](https://leafletjs.com) ve
 OpenStreetMap kullanılır (internet bağlantısı gerekir).
 
@@ -32,6 +33,7 @@ görüntülerde gerçek tespit çalıştırır: klasik yöntem her zaman, YOLO i
 | `index.html` | Hasar haritası: şiddete göre renklenen işaretler, tür/şiddet filtreleri, arama, puana veya tarihe göre liste |
 | `yukle.html` | Sürükle-bırak çoklu yükleme, yöntem seçimi (YOLO/klasik), konum: EXIF, haritadan seçim veya cihaz konumu |
 | `rapor.html?id=N` | İşaretli görüntü (kutular `<canvas>` üzerine çizilir; satırın üzerine gelince kutu vurgulanır), tespit tablosu, mini harita, silme |
+| `oncelik.html` | Onarım öncelik listesi: konuma göre birleştirme, öncelik filtresi, CSV indirme, yazdırarak PDF (A4 yatay) |
 
 ## Backend ile bağlantı
 
@@ -51,12 +53,12 @@ API farklı bir adreste çalışacaksa her sayfada `ortak.js`'ten önce şu tan�
 
 ```
 web/
-├── index.html, yukle.html, rapor.html
+├── index.html, yukle.html, rapor.html, oncelik.html
 ├── static/css/stil.css          # tüm stiller (yazdırma stilleri dahil)
 ├── static/js/ortak.js           # API istemcisi, sabitler, biçimlendirme, güvenli HTML şablonu
 ├── static/js/kutular.js         # görüntü + tespit kutularını canvas'a çizme
 ├── static/js/tespit_gorunumu.js # görüntü + tespit tablosu bileşeni
-├── static/js/harita.js, yukle.js, rapor.js
+├── static/js/harita.js, yukle.js, rapor.js, oncelik.js
 ├── API_SOZLESMESI.md
 └── gelistirme_sunucusu.py
 ```
