@@ -32,6 +32,15 @@ ruff check .      # kod stili / statik analiz
 - [x] YOLOv8 modeli (RDD2022, mAP50 0.586) ve ana pakete entegrasyon (`yapay_zeka/`, `yolhasar.ml`)
 - [x] Web paneli: hasar haritası, görüntü yükleme, rapor detayı (`web/`)
 - [x] Onarım öncelik raporu: konuma göre birleştirme, CSV ve PDF (`yolhasar.oncelik`)
+- [x] Tespit hattı, EXIF GPS okuma ve SQLite kaydı (`yolhasar.hat`, `yolhasar.gps`, `yolhasar.storage`)
+- [ ] REST API (FastAPI), videodan kare örnekleme, Docker
+
+Bir görüntüyü komut satırından işlemek için (`pip install -e .[ml]` gerekir):
+
+```bash
+python -m yolhasar.cli yol.jpg --kaydet       # ciktilar/sonuc.png + rapor.json, SQLite'a kayıt
+python -m yolhasar.cli yol.jpg --guven 0.4 --tta-yok
+```
 
 Ön işleme adımlarını bir görüntü üzerinde görmek için:
 

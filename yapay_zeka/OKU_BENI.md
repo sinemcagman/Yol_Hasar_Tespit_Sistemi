@@ -121,8 +121,8 @@ Seviyeler: 0 → hasarsız, <20 → hafif, <50 → orta, ≥50 → ağır.
 
 Eğitilmiş model ana pakette `yolhasar.ml.YoloTespitci` ile kullanılır. Tahminler
 projenin ortak `yolhasar.models.Rapor` nesnesine çevrilir. Böylece YOLO sonuçları
-klasik yöntemle aynı şiddet puanlamasından geçer, aynı SQLite tablolarına yazılır,
-web panelinde ve onarım öncelik raporunda aynı biçimde görünür.
+projenin şiddet puanlamasından geçer, SQLite tablolarına yazılır, web panelinde ve
+onarım öncelik raporunda gösterilir.
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126   # GPU
@@ -141,13 +141,18 @@ print(rapor.json())                              # tür, kutu, güven, puan, şi
 - Model yolu `YOLHASAR_MODEL` ortam değişkeniyle değiştirilebilir.
 - Sınıflar modelin kendi `names` alanından eşlenir (farklı sırayla eğitilen model de çalışır).
 - Karanlık görüntülerde (`ortalama parlaklık < 90`) eğitimdeki gibi CLAHE uygulanır.
-- Komut satırı: `python -m yolhasar.cli yol.jpg --yontem yolo [--guven 0.30] [--model x.pt]`
+- Komut satırı: `python -m yolhasar.cli yol.jpg [--guven 0.30] [--model x.pt] [--tta-yok] [--kaydet]`
+- Uçtan uca hat: `yolhasar.hat.dosyadan_tespit` (GPS, işaretli görüntü, JSON); rapor `yontem="yolo"` ve `model` bilgisini taşır.
 - Web paneli `yolhasar.ml` ve `ultralytics` kuruluysa YOLO seçeneğini kendiliğinden açar.
 
-## Klasik yöntem ile karşılaştırma (`karsilastir.py`)
+## Klasik yöntem ile karşılaştırma (arşiv)
 
-Aynı etiketli görüntülerde klasik görüntü işleme (`yolhasar.classical`) ile YOLOv8
-karşılaştırılır. Tahminler gerçek kutularla IoU ≥ 0.5'te eşleştirilir; sınıf bazında ve
+> Bu karşılaştırmanın sonucunda klasik yöntem ve `karsilastir.py` betiği projeden
+> kaldırıldı. Aşağıdaki komutlar ve tablo, karar için kayıt olarak duruyor; eski kodu
+> görmek için git geçmişine bakılabilir. IoU eşleştirme kodu (`yolhasar.ml.karsilastirma`)
+> `ayar_deneyi.py` tarafından kullanılmaya devam ediyor.
+
+Aynı etiketli görüntülerde klasik görüntü işleme ile YOLOv8 karşılaştırıldı. Tahminler gerçek kutularla IoU ≥ 0.5'te eşleştirilir; sınıf bazında ve
 sınıftan bağımsız precision / recall / F1, görüntü düzeyinde "hasar var mı" doğruluğu ve
 görüntü başına süre ölçülür.
 
@@ -170,8 +175,9 @@ eğitimde görmediği, `veri_hazirla.py` ayrımı yeniden kurularak seçildi), R
 - **Klasik yöntem kullanılabilir değil:** ağaç, gökyüzü, tabela ve araçları hasar olarak
   işaretliyor; düz gri bir görüntüde bile tüm kareyi kaplayan bir kutu üretiyor ve güveni
   her zaman 0.5. Hiçbir gerçek hasarla IoU ≥ 0.5'te eşleşmedi. Bu yüzden web panelinde
-  yalnızca YOLOv8 kullanılıyor; klasik yöntem karşılaştırma için temel çizgi olarak duruyor.
-- Kesin tablo için tüm doğrulama setiyle `python karsilastir.py` çalıştırılmalı.
+  yalnızca YOLOv8 kullanılıyor.
+- Klasik yöntemin eşikleme hatası sonradan düzeltilse de sonuç değişmedi
+  (aynı 75 görüntüde P 0.000, R 0.032, F1 0.000); bu yüzden yöntem kaldırıldı.
 
 ## Görülmemiş ülkeler için çıkarım ayarı (`ayar_deneyi.py`)
 
