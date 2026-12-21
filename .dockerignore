@@ -1,0 +1,25 @@
+# Yalnızca çalışma zamanında gerekenler imaja girer: src/, web/, model dosyası.
+.git
+.github
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.venv
+venv
+.vscode
+.idea
+
+veritabani/
+ciktilar/
+runs/
+data/
+
+tests/
+scripts/
+*.md
+!README.md
+
+# yapay_zeka/ klasöründen yalnız eğitilmiş model
+yapay_zeka/*
+!yapay_zeka/modeller/
