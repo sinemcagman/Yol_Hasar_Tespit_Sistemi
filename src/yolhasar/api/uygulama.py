@@ -113,6 +113,8 @@ def uygulama_olustur(
     @app.exception_handler(RequestValidationError)
     async def _dogrulama_hatasi(_, h: RequestValidationError):
         ilk = h.errors()[0] if h.errors() else {}
+        if ilk.get("loc", [""])[0] == "path":  # /api/raporlar/abc gibi
+            return _hata(404, "Rapor bulunamadı.")
         alan = ".".join(str(p) for p in ilk.get("loc", [])[1:]) or "istek"
         return _hata(400, f"Geçersiz alan: {alan}")
 
