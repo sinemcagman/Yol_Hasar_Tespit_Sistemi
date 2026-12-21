@@ -1,0 +1,19 @@
+# docker compose up --build   ->   http://localhost:8000
+services:
+  yolhasar:
+    build: .
+    image: yolhasar:0.1.0
+    ports:
+      - "8000:8000"
+    volumes:
+      - yolhasar-veri:/veri          # SQLite veritabanı ve yüklenen görüntüler
+    environment:
+      # Panel başka bir adresten sunulacaksa izin verilecek kökenler (virgülle):
+      # YOLHASAR_CORS: "http://panel.ornek.gov.tr"
+      # Farklı bir model denemek için (konteyner içindeki yol):
+      # YOLHASAR_MODEL: /uygulama/yapay_zeka/modeller/yolov8s_rdd2_best.pt
+      TZ: Europe/Istanbul
+    restart: unless-stopped
+
+volumes:
+  yolhasar-veri:
