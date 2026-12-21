@@ -67,7 +67,7 @@ karşılaştırılır.
 ### Faz 4 — Konum ve veri katmanı
 - [ ] **PR 14** — EXIF'ten GPS okuma (tamam), videodan kare örnekleme (eksik)
 - [x] **PR 15** — SQLite kayıt katmanı
-- [ ] **PR 16** — REST API (FastAPI): görüntü yükleme, sonuç sorgulama
+- [x] **PR 16** — REST API (FastAPI): görüntü yükleme, sonuç sorgulama, öncelik listesi/CSV, panelin sunulması
 
 ### Faz 5 — Arayüz ve dağıtım
 - [x] **PR 17** — Web paneli: hasarların harita üzerinde gösterimi (Leaflet)

@@ -33,7 +33,8 @@ ruff check .      # kod stili / statik analiz
 - [x] Web paneli: hasar haritası, görüntü yükleme, rapor detayı (`web/`)
 - [x] Onarım öncelik raporu: konuma göre birleştirme, CSV ve PDF (`yolhasar.oncelik`)
 - [x] Tespit hattı, EXIF GPS okuma ve SQLite kaydı (`yolhasar.hat`, `yolhasar.gps`, `yolhasar.storage`)
-- [ ] REST API (FastAPI), videodan kare örnekleme, Docker
+- [x] REST API (FastAPI) ve web panelinin sunulması (`yolhasar.api`)
+- [ ] Videodan kare örnekleme, Docker
 
 Bir görüntüyü komut satırından işlemek için (`pip install -e .[ml]` gerekir):
 
@@ -48,10 +49,11 @@ python -m yolhasar.cli yol.jpg --guven 0.4 --tta-yok
 python scripts/on_isleme_demo.py yol.jpg adimlar.png
 ```
 
-Web panelini açmak için (FastAPI hazır olana kadar geliştirme sunucusuyla):
+API'yi ve web panelini başlatmak için:
 
 ```bash
-python web/gelistirme_sunucusu.py      # http://127.0.0.1:8000
+python -m yolhasar.api                 # panel: http://127.0.0.1:8000  belgeler: /docs
+uvicorn web.api:app --port 8000        # aynı uygulama
 ```
 
 Ayrıntılar: [web/README.md](web/README.md), backend sözleşmesi:

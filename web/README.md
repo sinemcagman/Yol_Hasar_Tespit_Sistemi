@@ -8,23 +8,25 @@ Görsel kararlar kök dizindeki `DESIGN.md` dosyasında.
 
 ## Çalıştırma
 
-Backend'in FastAPI servisi (ROADMAP PR 16) hazır olana kadar geliştirme sunucusunu
-kullanın:
+Panel, FastAPI uygulaması (`src/yolhasar/api/`) tarafından aynı kökten sunulur:
 
 ```bash
-pip install -r requirements.txt          # proje kökünde
-python web/gelistirme_sunucusu.py        # http://127.0.0.1:8000
+pip install -e .[ml]                     # proje kökünde (GPU için önce CUDA'lı PyTorch)
+python -m yolhasar.api                   # http://127.0.0.1:8000
+# ya da: uvicorn web.api:app
 ```
 
 | Seçenek | Açıklama |
 |---|---|
 | `--port 8080` | Farklı port |
+| `--host 0.0.0.0` | Ağdaki diğer cihazlardan erişim |
 | `--sifirla` | Tüm kayıtları ve yüklenen görüntüleri silip boş başlar |
+| `--yeniden-yukle` | Kod değişince sunucuyu yeniden başlatır (geliştirme) |
 
-Geliştirme sunucusu yalnızca standart kütüphaneyi kullanır. Verileri projenin kendi
-SQLite katmanında (`yolhasar.storage`) `web/.gelistirme/` altında tutar. Yüklenen
-görüntülerde eğitilmiş YOLOv8 modeliyle tespit yapar; bunun için `ultralytics`
-kurulu olmalıdır (`pip install -e .[ml]`, GPU için önce CUDA'lı PyTorch).
+Veriler `veritabani/` klasöründe (`YOLHASAR_VERI` ile değiştirilebilir): SQLite dosyası
+ve yüklenen görüntüler. CLI'nin `--kaydet` seçeneği de aynı veritabanına yazdığı için
+komut satırından işlenen görüntüler de haritada görünür. `ultralytics` ya da model
+dosyası yoksa panel açılır, yükleme sayfası uyarı gösterir.
 
 ## Sayfalar
 
@@ -38,12 +40,11 @@ kurulu olmalıdır (`pip install -e .[ml]`, GPU için önce CUDA'lı PyTorch).
 ## Backend ile bağlantı
 
 Panel yalnızca [API_SOZLESMESI.md](API_SOZLESMESI.md) dosyasındaki uç noktaları
-kullanır. FastAPI bu sözleşmeye uyup `web/` klasörünü kökten statik olarak sunduğunda
-(`app.mount("/", StaticFiles(directory="web", html=True))`) panel değişiklik
-gerektirmeden çalışır; geliştirme sunucusu da silinebilir.
+kullanır. FastAPI yalnızca dört sayfayı ve `static/` klasörünü sunar; `web/` içindeki
+`.py` ve `.md` dosyaları dışarı açılmaz.
 
 API farklı bir adreste çalışacaksa her sayfada `ortak.js`'ten önce şu tanımlanabilir
-(backend'in CORS izni vermesi gerekir):
+(sunucuda `YOLHASAR_CORS="http://panel-adresi"` tanımlanmalıdır):
 
 ```html
 <script>window.YOLHASAR_API = "http://127.0.0.1:8000";</script>
@@ -62,7 +63,7 @@ web/
 ├── static/js/tespit_gorunumu.js # görüntü + tespit tablosu bileşeni
 ├── static/js/harita.js, yukle.js, rapor.js, oncelik.js
 ├── API_SOZLESMESI.md
-└── gelistirme_sunucusu.py
+└── api.py                       # uvicorn web.api:app giriş noktası
 ```
 
 ## Üçüncü taraf varlıklar
