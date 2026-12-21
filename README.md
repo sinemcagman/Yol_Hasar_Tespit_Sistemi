@@ -18,6 +18,16 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 ```
 
+## Docker ile çalıştırma
+
+```bash
+docker compose up --build        # http://localhost:8000
+```
+
+İmaj PyTorch'un CPU sürümünü ve eğitilmiş modeli içerir; GPU gerekmez. Veritabanı ve
+yüklenen görüntüler `yolhasar-veri` biriminde tutulur, konteyner silinse de kaybolmaz.
+Tüm kayıtları sıfırlamak için: `docker compose down -v`.
+
 ## Geliştirme
 
 ```bash
@@ -35,7 +45,7 @@ ruff check .      # kod stili / statik analiz
 - [x] Tespit hattı, EXIF GPS okuma ve SQLite kaydı (`yolhasar.hat`, `yolhasar.gps`, `yolhasar.storage`)
 - [x] REST API (FastAPI) ve web panelinin sunulması (`yolhasar.api`)
 - [x] Videodan kare örnekleme ve bulanık kare eleme (`yolhasar.video`)
-- [ ] Docker
+- [x] Docker ile dağıtım (`Dockerfile`, `docker-compose.yml`)
 
 Bir görüntüyü komut satırından işlemek için (`pip install -e .[ml]` gerekir):
 

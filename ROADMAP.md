@@ -73,5 +73,5 @@ karşılaştırılır.
 ### Faz 5 — Arayüz ve dağıtım
 - [x] **PR 17** — Web paneli: hasarların harita üzerinde gösterimi (Leaflet)
 - [x] **PR 18** — Onarım önceliklendirme raporu (CSV/PDF)
-- [ ] **PR 19** — Docker ile dağıtım
+- [x] **PR 19** — Docker ile dağıtım
 - [ ] **PR 20** — Uçtan uca testler ve son dokümantasyon
