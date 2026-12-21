@@ -1,6 +1,6 @@
 # Yol Haritası
 
-Proje 5 faz ve 20 PR'a bölünmüştür. Her PR kendi başına çalışabilen, test
+Proje 5 faz ve 20 PR'a bölünmüştür; tüm fazlar tamamlandı. Her PR kendi başına çalışabilen, test
 edilebilen ve `main` dalına birleştirilebilen küçük bir iş paketidir.
 
 ## Mimari
@@ -74,4 +74,4 @@ karşılaştırılır.
 - [x] **PR 17** — Web paneli: hasarların harita üzerinde gösterimi (Leaflet)
 - [x] **PR 18** — Onarım önceliklendirme raporu (CSV/PDF)
 - [x] **PR 19** — Docker ile dağıtım
-- [ ] **PR 20** — Uçtan uca testler ve son dokümantasyon
+- [x] **PR 20** — Uçtan uca testler ve son dokümantasyon
