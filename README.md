@@ -34,13 +34,15 @@ ruff check .      # kod stili / statik analiz
 - [x] Onarım öncelik raporu: konuma göre birleştirme, CSV ve PDF (`yolhasar.oncelik`)
 - [x] Tespit hattı, EXIF GPS okuma ve SQLite kaydı (`yolhasar.hat`, `yolhasar.gps`, `yolhasar.storage`)
 - [x] REST API (FastAPI) ve web panelinin sunulması (`yolhasar.api`)
-- [ ] Videodan kare örnekleme, Docker
+- [x] Videodan kare örnekleme ve bulanık kare eleme (`yolhasar.video`)
+- [ ] Docker
 
 Bir görüntüyü komut satırından işlemek için (`pip install -e .[ml]` gerekir):
 
 ```bash
 python -m yolhasar.cli yol.jpg --kaydet       # ciktilar/sonuc.png + rapor.json, SQLite'a kayıt
 python -m yolhasar.cli yol.jpg --guven 0.4 --tta-yok
+python -m yolhasar.cli yol.mp4 --aralik 1 --enlem 39.92 --boylam 32.85 --kaydet   # video
 ```
 
 Ön işleme adımlarını bir görüntü üzerinde görmek için:

@@ -13,6 +13,7 @@ Yol_Hasar_Tespit_Sistemi/
 │   ├── ml/                # YOLOv8 eğitim / çıkarım               (Faz 3)
 │   ├── hat.py             # Görüntü → rapor tespit hattı (YOLOv8)
 │   ├── gps.py             # EXIF'ten GPS okuma                    (Faz 4)
+│   ├── video.py           # Videodan kare örnekleme               (Faz 4)
 │   ├── storage/           # SQLite kayıt katmanı                  (Faz 4)
 │   ├── api/               # FastAPI REST servisi                  (Faz 4)
 │   └── cli.py             # Komut satırı aracı                    (Faz 2)
@@ -65,7 +66,7 @@ karşılaştırılır.
 - [x] **PR 13** — Klasik yöntem ile YOLO karşılaştırması (doğruluk ve hız)
 
 ### Faz 4 — Konum ve veri katmanı
-- [ ] **PR 14** — EXIF'ten GPS okuma (tamam), videodan kare örnekleme (eksik)
+- [x] **PR 14** — EXIF'ten GPS okuma, videodan kare örnekleme ve bulanık kare eleme
 - [x] **PR 15** — SQLite kayıt katmanı
 - [x] **PR 16** — REST API (FastAPI): görüntü yükleme, sonuç sorgulama, öncelik listesi/CSV, panelin sunulması
 
