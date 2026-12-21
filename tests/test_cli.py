@@ -42,3 +42,14 @@ def test_cli_veritabani_kayit_secenegi():
     )
 
     assert args.kaydet is True
+
+
+def test_cli_video_secenekleri():
+    args = argumanlari_olustur().parse_args(
+        ["yol.mp4", "--aralik", "0.5", "--enlem", "39.9", "--boylam", "32.8"]
+    )
+
+    assert args.aralik == 0.5
+    assert (args.enlem, args.boylam) == (39.9, 32.8)
+    assert args.kare_klasoru == "ciktilar/kareler"
+    assert args.bulanik_esigi > 0
