@@ -122,3 +122,63 @@ def kare_ornekle(
             sonraki += aralik_sn
     finally:
         cap.release()
+
+
+@dataclass
+class KareSonucu:
+    zaman_sn: float
+    rapor: object  # yolhasar.models.Rapor
+    kare_yolu: Path | None = None
+    isaretli_yolu: Path | None = None
+
+
+def videodan_tespit(
+    yol: str | Path,
+    tespitci=None,
+    aralik_sn: float = 1.0,
+    bulanik_esigi: float | None = VARSAYILAN_BULANIK_ESIGI,
+    cikti_klasoru: str | Path | None = None,
+    konum=None,
+    azami_kare: int | None = None,
+    model_yolu: str | Path | None = None,
+    guven_esigi: float | None = None,
+    tta: bool = True,
+) -> list[KareSonucu]:
+    """Videodan örneklenen her kareyi YOLOv8 ile işler.
+
+    ``cikti_klasoru`` verilirse hasar bulunan kareler ham (``<ad>_<zaman>s.jpg``) ve
+    işaretli (``<ad>_<zaman>s_isaretli.jpg``) olarak kaydedilir; raporun ``goruntu``
+    alanı ham kareyi gösterir, böylece veritabanına yazılan rapor panelde açılabilir.
+
+    Video karelerinde EXIF olmadığı için konum ``konum`` parametresiyle verilir (tüm
+    karelere aynı konum yazılır).
+    """
+    from yolhasar.hat import VARSAYILAN_GUVEN, tespitci_olustur, yolo_tespit
+    from yolhasar.preprocessing import kaydet
+
+    yol = Path(yol)
+    tespitci = tespitci or tespitci_olustur(
+        model_yolu, guven_esigi if guven_esigi is not None else VARSAYILAN_GUVEN, tta
+    )
+    if cikti_klasoru is not None:
+        cikti_klasoru = Path(cikti_klasoru)
+        cikti_klasoru.mkdir(parents=True, exist_ok=True)
+
+    sonuclar = []
+    for zaman, kare in kare_ornekle(yol, aralik_sn, azami_kare, bulanik_esigi):
+        ad = f"{yol.stem}_{zaman:07.1f}s"
+        rapor, isaretli = yolo_tespit(
+            kare, goruntu_adi=f"{yol.name}@{zaman:.1f}s", tespitci=tespitci
+        )
+        rapor.goruntu = f"{yol}@{zaman:.1f}s"
+        rapor.konum = konum
+        rapor.puana_gore_sirala()
+        sonuc = KareSonucu(zaman, rapor)
+        if cikti_klasoru is not None and rapor.tespitler:
+            sonuc.kare_yolu = cikti_klasoru / f"{ad}.jpg"
+            sonuc.isaretli_yolu = cikti_klasoru / f"{ad}_isaretli.jpg"
+            kaydet(kare, sonuc.kare_yolu)
+            kaydet(isaretli, sonuc.isaretli_yolu)
+            rapor.goruntu = str(sonuc.kare_yolu)
+        sonuclar.append(sonuc)
+    return sonuclar

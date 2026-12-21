@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 from yolhasar import video
+from yolhasar.models import HasarTuru, Konum, Kutu, Rapor
 
 
 @pytest.fixture
@@ -82,3 +83,41 @@ def test_bulanik_kareler_atlanir(tmp_path):
     kareler = list(video.kare_ornekle(yol, 1.0, bulanik_esigi=40))
     assert [z for z, _ in kareler] == [0.5]  # 1. saniyede hiç net kare yok
     assert len(list(video.kare_ornekle(yol, 1.0))) == 2
+
+
+class SahteTespitci:
+    """Parlaklığı 100'den büyük karelerde bir çukur bulur."""
+
+    model_adi = "sahte.pt"
+
+    def tespit(self, goruntu, goruntu_adi=""):
+        y, g = goruntu.shape[:2]
+        r = Rapor(goruntu_adi, g, y)
+        if goruntu.mean() > 100:
+            r.ekle(HasarTuru.CUKUR, Kutu(5, 5, 20, 20), 0.8)
+        return r
+
+
+def test_videodan_tespit(ornek_video, tmp_path):
+    cikti = tmp_path / "kareler"
+    konum = Konum(39.9, 32.8)
+    sonuclar = video.videodan_tespit(
+        ornek_video,
+        SahteTespitci(),
+        aralik_sn=1.0,
+        bulanik_esigi=None,
+        cikti_klasoru=cikti,
+        konum=konum,
+    )
+    assert [s.zaman_sn for s in sonuclar] == [0.0, 1.0, 2.0]
+    # parlaklık 0, 80, 160 -> yalnız son karede hasar
+    assert [len(s.rapor.tespitler) for s in sonuclar] == [0, 0, 1]
+    son = sonuclar[-1]
+    assert son.kare_yolu.is_file() and son.isaretli_yolu.is_file()
+    assert son.rapor.goruntu == str(son.kare_yolu)
+    assert son.rapor.konum == konum and son.rapor.model == "sahte.pt"
+    assert sonuclar[0].kare_yolu is None and "@0.0s" in sonuclar[0].rapor.goruntu
+    assert sorted(p.name for p in cikti.iterdir()) == [
+        "yol_00002.0s.jpg",
+        "yol_00002.0s_isaretli.jpg",
+    ]
