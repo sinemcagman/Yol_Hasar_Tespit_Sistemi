@@ -17,6 +17,7 @@ import numpy as np
 
 VIDEO_UZANTILARI = {".mp4", ".avi", ".mov", ".mkv", ".m4v", ".webm"}
 VARSAYILAN_FPS = 30.0  # bazı kapsayıcılar FPS bilgisi taşımaz
+VARSAYILAN_BULANIK_ESIGI = 40.0
 
 
 def video_mu(yol: str | Path) -> bool:
@@ -34,6 +35,25 @@ class VideoBilgisi:
     @property
     def sure_sn(self) -> float:
         return self.kare_sayisi / self.fps if self.fps > 0 else 0.0
+
+
+def netlik(kare: np.ndarray) -> float:
+    """Laplace operatörü yanıtının varyansı: kenar ne kadar keskinse o kadar büyük.
+
+    Araç hareket halindeyken kareler sık sık bulanık çıkar; bulanık karede ince
+    çatlaklar kaybolur. Sonucun çözünürlükten bağımsız olması için ölçüm uzun kenarı
+    640 piksele küçültülmüş gri görüntüde yapılır.
+    """
+    gri = kare if kare.ndim == 2 else cv2.cvtColor(kare, cv2.COLOR_BGR2GRAY)
+    uzun = max(gri.shape[:2])
+    if uzun > 640:
+        olcek = 640 / uzun
+        gri = cv2.resize(gri, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_AREA)
+    return float(cv2.Laplacian(gri, cv2.CV_64F).var())
+
+
+def bulanik_mi(kare: np.ndarray, esik: float = VARSAYILAN_BULANIK_ESIGI) -> bool:
+    return netlik(kare) < esik
 
 
 def _ac(yol: str | Path) -> cv2.VideoCapture:
@@ -63,8 +83,12 @@ def kare_ornekle(
     yol: str | Path,
     aralik_sn: float = 1.0,
     azami_kare: int | None = None,
+    bulanik_esigi: float | None = None,
 ) -> Iterator[tuple[float, np.ndarray]]:
     """Videodan her ``aralik_sn`` saniyede bir kare üretir: ``(zaman_sn, BGR kare)``.
+
+    ``bulanik_esigi`` verilirse sıradaki kare bulanıksa (``netlik < eşik``) aynı zaman
+    dilimi içinde ilk net kare aranır; dilimde hiç net kare yoksa o dilim atlanır.
 
     Kareler sırayla okunur; seçilmeyenler yalnızca ``grab()`` ile atlanır, çözülmez.
     Bu, ``CAP_PROP_POS_FRAMES`` ile atlamaktan hem hızlı hem de (anahtar kare
@@ -85,9 +109,14 @@ def kare_ornekle(
             indeks += 1
             if zaman + 1e-6 < sonraki:
                 continue
+            # Bulanık kare yüzünden geride kalındıysa bir sonraki dilime geç
+            while zaman + 1e-6 >= sonraki + aralik_sn:
+                sonraki += aralik_sn
             ok, kare = cap.retrieve()
             if not ok:
                 break
+            if bulanik_esigi is not None and bulanik_mi(kare, bulanik_esigi):
+                continue  # aynı dilimde sonraki kareye bak
             yield round(zaman, 3), kare
             uretilen += 1
             sonraki += aralik_sn

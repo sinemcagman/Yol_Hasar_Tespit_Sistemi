@@ -50,3 +50,35 @@ def test_hatalar(tmp_path, ornek_video):
     bozuk.write_bytes(b"video degil")
     with pytest.raises(ValueError):
         list(video.kare_ornekle(bozuk))
+
+
+def _desenli(boyut=(48, 64), adim=4) -> np.ndarray:
+    kare = np.zeros((*boyut, 3), np.uint8)
+    for x in range(0, boyut[1], adim * 2):
+        kare[:, x : x + adim] = 255  # keskin dikey şeritler
+    return kare
+
+
+def test_netlik_keskin_ve_bulanik():
+    keskin = _desenli()
+    bulanik = cv2.GaussianBlur(keskin, (15, 15), 6)
+    assert video.netlik(keskin) > video.netlik(bulanik)
+    assert not video.bulanik_mi(keskin) and video.bulanik_mi(np.zeros((10, 10), np.uint8))
+
+
+def test_netlik_cozunurlukten_bagimsiz():
+    # Aynı sahne iki çözünürlükte: ölçüm 640 px'te yapıldığı için netlik yakın çıkar
+    kucuk, buyuk = _desenli((480, 640), 8), _desenli((1440, 1920), 24)
+    assert video.netlik(buyuk) == pytest.approx(video.netlik(kucuk), rel=0.25)
+
+
+def test_bulanik_kareler_atlanir(tmp_path):
+    """0-4: düz (bulanık), 5-9: desenli; 10-19 düz. Saniyede bir, eşikli örnekleme."""
+    yol = tmp_path / "b.avi"
+    yazici = cv2.VideoWriter(str(yol), cv2.VideoWriter_fourcc(*"MJPG"), 10, (64, 48))
+    for i in range(20):
+        yazici.write(_desenli() if 5 <= i < 10 else np.full((48, 64, 3), 100, np.uint8))
+    yazici.release()
+    kareler = list(video.kare_ornekle(yol, 1.0, bulanik_esigi=40))
+    assert [z for z, _ in kareler] == [0.5]  # 1. saniyede hiç net kare yok
+    assert len(list(video.kare_ornekle(yol, 1.0))) == 2
