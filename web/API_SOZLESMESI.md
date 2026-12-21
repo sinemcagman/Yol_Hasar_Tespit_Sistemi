@@ -1,17 +1,16 @@
 # Web Paneli — API Sözleşmesi
 
-Web paneli (`web/`) yalnızca bu dosyada tanımlanan uç noktaları kullanır. Backend
-(FastAPI, ROADMAP PR 16) bu sözleşmeye uyduğu sürece panelde değişiklik gerekmez.
-
-FastAPI hazır olana kadar `web/gelistirme_sunucusu.py` aynı sözleşmeyi uygular;
-paneli geliştirmek ve denemek için onu kullanın.
+Web paneli (`web/`) yalnızca bu dosyada tanımlanan uç noktaları kullanır. Sözleşme
+FastAPI ile `src/yolhasar/api/` altında uygulanır ve `tests/test_api.py` ile doğrulanır.
+Çalışan sunucuda etkileşimli belgeler: `http://127.0.0.1:8000/docs`.
 
 ## Genel kurallar
 
 - Tüm uç noktalar `/api` önekiyle başlar ve JSON döner (görüntü ve CSV hariç).
 - Panel, statik dosyalarla **aynı kökten** sunulmayı bekler (`/` → `web/index.html`).
   Farklı bir adres kullanılacaksa sayfalarda `window.YOLHASAR_API = "http://..."`
-  tanımlanabilir; bu durumda backend CORS izni vermelidir.
+  tanımlanabilir; bu durumda backend CORS izni vermelidir (`YOLHASAR_CORS` ortam
+  değişkeni, virgülle ayrılmış kökenler).
 - Hata durumunda uygun HTTP kodu (400, 404, 413, 415, 500, 503) ve şu gövde döner:
 
 ```json
