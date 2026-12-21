@@ -221,3 +221,24 @@ Etiketli görüntülerde F1 (IoU ≥ 0.5):
 ## Ek veri: Roboflow
 
 Roboflow API anahtarı ister (ücretsiz hesap). Ayrıntılar `roboflow_ekle.py` başında.
+
+## Videodan tespit (`yolhasar.video`)
+
+Araç kamerası ya da telefonla çekilen yol videoları da işlenebilir. Ardışık kareler
+neredeyse aynı olduğu için her kare değil, belirli aralıkla seçilen kareler modele verilir.
+
+```bash
+python -m yolhasar.cli yol.mp4 --aralik 1 --enlem 39.92 --boylam 32.85 --kaydet
+```
+
+- **Kare örnekleme:** Her `--aralik` saniyede bir kare (varsayılan 1 sn). Atlanan kareler
+  yalnızca `grab()` ile geçilir, çözülmez; bu yüzden uzun videolarda da hızlıdır.
+- **Bulanık kare eleme:** Araç hareket halindeyken kareler bulanıklaşır ve ince çatlaklar
+  kaybolur. Netlik, Laplace operatörü yanıtının varyansıyla ölçülür (uzun kenar 640 px'e
+  küçültülerek, çözünürlükten bağımsız). Seçilen kare bulanıksa (`netlik < 40`) aynı zaman
+  dilimindeki ilk net kare kullanılır; `--bulanik-esigi 0` ile kapatılır.
+- **Çıktılar:** Hasar bulunan kareler `ciktilar/kareler/` altına ham ve işaretli olarak
+  yazılır, özet `ciktilar/rapor.json`'a. `--kaydet` ile yalnızca hasarlı kareler
+  veritabanına kaydedilir ve web panelinde görünür.
+- **Konum:** Video karelerinde EXIF olmadığı için konum `--enlem/--boylam` ile verilir ve
+  tüm karelere yazılır. Kare bazında GPS (GPX izi) kapsam dışıdır.
